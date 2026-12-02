@@ -1,0 +1,91 @@
+# The Unwritten Atlas — Experiment Journal
+
+## Vision
+
+**The Unwritten Atlas** is a procedural world-builder that lives entirely in the browser.
+You type any word ("salt harbour", "moth", your grandmother's name) and the atlas unfolds a
+complete, coherent, *reproducible* fictional world from it: its continents and seas, climate
+and biomes, rivers, peoples, their invented languages, their cities and borders, and centuries
+of simulated history, all written up as an illustrated atlas you can browse, share by URL,
+and print. The same word always opens the same world, so a seed becomes a place people can
+send to each other.
+
+The ambition is that every world feels *authored*: maps drawn in an antique-atlas style,
+place names that sound like they belong to the same tongue, chronicles where wars and famines
+have causes rooted in the geography, and an ambient soundtrack generated from the land itself.
+
+## Constraints & architecture
+
+- 100% client-side Angular app, deployed to GitHub Pages by the existing workflow. No backend,
+  no paid APIs, no keys. Everything is computed from the seed at runtime.
+- Determinism is sacred: all randomness flows from `Rng` (seeded mulberry32 + string hash),
+  with `fork(label)` giving each subsystem its own stream so adding features never reshuffles
+  older ones more than necessary.
+- Engine (`src/app/engine/`) is pure TypeScript with no Angular dependency, so it can move to a
+  Web Worker later and is unit-testable with vitest.
+- Rendering on `<canvas>` (raster relief) with SVG overlays for labels/borders where crisp text
+  matters.
+
+## 30-day roadmap
+
+| Day(s) | Milestone |
+|---|---|
+| 1 | **M1 Foundations**: seeded RNG, simplex noise, heightmap, shaded-relief map, seed landing page, `/world/:seed` route |
+| 2 | Climate: temperature (latitude + altitude) and moisture (prevailing winds, rain shadow) fields |
+| 3 | Biomes from climate (Whittaker-style table), biome-coloured map mode with legend |
+| 4 | Hydrology: drainage with depression filling, rivers with flow accumulation, lakes |
+| 5 | **M2 Living land**: conlang phonology generator (per-world syllable rules), naming of world, seas, mountains, rivers |
+| 6 | Map interaction: pan/zoom, hover inspector (elevation, biome, region name) |
+| 7 | Settlements: suitability scoring (water, fertility, coast), placement of cities/towns/villages |
+| 8 | Roads & trade routes via A* over terrain cost |
+| 9 | Peoples/cultures: seed cultures, spread across the land, each with its own conlang dialect |
+| 10 | **M3 Inhabited world**: nations & borders (region growth from capitals), political map mode |
+| 11 | Map labels: curved/placed text, collision avoidance, antique cartouche & compass rose |
+| 12 | History engine I: year-by-year simulation scaffold (population, events queue) |
+| 13 | History engine II: wars, alliances, border shifts driven by geography & resources |
+| 14 | History engine III: disasters, plagues, migrations, founding/ruin of cities |
+| 15 | **M4 Deep time**: timeline view with a scrubber that redraws borders at any year |
+| 16 | Chronicle writer: grammar-based prose turning events into readable history |
+| 17 | Gazetteer: page per city/nation/river with facts, history excerpts and a locator map |
+| 18 | Religions/myths: pantheon generator tied to geography (sea gods for coastal peoples…) |
+| 19 | Heraldry: procedural coats of arms and flags (SVG) per nation/city |
+| 20 | **M5 Living culture**: culture pages, flags on map, myths in chronicle |
+| 21 | Generated ambient soundtrack per world (Web Audio, scales derived from culture) |
+| 22 | Performance: move generation into a Web Worker, progress UI, larger maps |
+| 23 | Shareable postcards: export map/page as PNG, Open Graph-style card |
+| 24 | Printable atlas: print stylesheet producing a multi-page book |
+| 25 | **M6 Shareable**: "world of the day", gallery of curated seeds, compare two worlds |
+| 26 | Traveller mode: pick a start and destination, generate a travelogue along the road |
+| 27 | Accessibility & mobile polish, keyboard navigation, reduced motion, colour-blind palettes |
+| 28 | Offline/PWA support, caching, install prompt |
+| 29 | Content polish: tune generators across many seeds, fix ugly edge cases |
+| 30 | **M7 Release**: landing page story, about page, final QA, retrospective in journal |
+
+---
+
+## Day 1 — 2026-12-02
+
+**Done**
+- Invented the project and wrote the vision, architecture and 30-day roadmap above.
+- Replaced the Angular placeholder with the atlas shell: masthead, parchment theme
+  (Cormorant Garamond + Inter), lazy-loaded routes `''` (home) and `world/:seed`, using
+  router component input binding.
+- Engine: `rng.ts` (cyrb53 hash, mulberry32, `fork`), `noise.ts` (seeded 2D simplex + fBm),
+  `terrain.ts` (domain-warped fBm heightmap with randomised edge falloff and sea level;
+  stats: land ratio, peak, landmass count via flood fill), `render.ts` (hypsometric colour ramp,
+  NW hillshade, inked coastline), `world.ts` (`generateWorld(seed)` single entry point,
+  seed normalisation).
+- Home page with seed input, "surprise me", and suggested seeds. World page renders the relief
+  map plus quick facts.
+- Tests: 10 vitest specs (determinism, seed sensitivity, bounds, land/sea presence, masthead).
+
+**Decisions**
+- Seeds are normalised (trim, lowercase, collapse spaces) so "Salt Harbour" and "salt harbour"
+  are the same world.
+- Map resolution 480×320 for now; upscaled by CSS. Will revisit with the Web Worker on Day 22.
+- World name is a title-cased seed placeholder until the conlang generator (Day 5).
+
+**Milestones**: ✅ M1 Foundations reached.
+
+**Next (Day 2)**: climate model: temperature from latitude/altitude, moisture from prevailing
+winds with rain shadows; add a map-mode switcher (relief / temperature / moisture).

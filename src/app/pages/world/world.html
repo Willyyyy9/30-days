@@ -1,0 +1,16 @@
+<main class="world">
+  <nav class="crumbs"><a routerLink="/">← another word</a></nav>
+  <h1 class="world-name">{{ world().name }}</h1>
+  <p class="seed-line">seed: <code>{{ world().seed }}</code></p>
+  <figure class="map-frame">
+    <canvas #map class="map" role="img" [attr.aria-label]="'Relief map of ' + world().name"></canvas>
+  </figure>
+  <dl class="facts">
+    <div><dt>Land</dt><dd>{{ world().stats.landRatio | percent: '1.0-0' }}</dd></div>
+    <div><dt>Landmasses</dt><dd>{{ world().stats.islandCount }}</dd></div>
+    <div>
+      <dt>Highest peak</dt>
+      <dd>{{ (world().stats.peak - world().heightmap.seaLevel) * 9000 | number: '1.0-0' }} m</dd>
+    </div>
+  </dl>
+</main>

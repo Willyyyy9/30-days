@@ -1,0 +1,31 @@
+<main class="home">
+  <section class="hero">
+    <h1>Type a word.<br />Receive a world.</h1>
+    <p class="lede">
+      Every seed you write becomes a unique place: its coasts and mountains, and, as the atlas
+      grows, its rivers, peoples, languages and centuries of history. The same word always
+      opens the same world.
+    </p>
+    <form class="seed-form" (submit)="$event.preventDefault(); open()">
+      <input
+        name="seed"
+        [ngModel]="seed()"
+        (ngModelChange)="seed.set($event)"
+        placeholder="a word, a name, a memory…"
+        maxlength="64"
+        autocomplete="off"
+        aria-label="World seed"
+      />
+      <button type="submit" [disabled]="!seed().trim()">Unfold</button>
+    </form>
+    <button class="link" type="button" (click)="surprise()">or surprise me</button>
+  </section>
+  <section class="suggest">
+    <h2>Worlds others might have found</h2>
+    <ul>
+      @for (s of suggestions; track s) {
+        <li><a [routerLink]="['/world', s]">{{ s }}</a></li>
+      }
+    </ul>
+  </section>
+</main>
