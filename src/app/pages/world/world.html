@@ -2,9 +2,44 @@
   <nav class="crumbs"><a routerLink="/">← another word</a></nav>
   <h1 class="world-name">{{ world().name }}</h1>
   <p class="seed-line">seed: <code>{{ world().seed }}</code></p>
+
+  <div class="map-toolbar" role="radiogroup" aria-label="Map mode">
+    @for (m of modes; track m.id) {
+      <button
+        type="button"
+        role="radio"
+        class="mode"
+        [class.active]="mode() === m.id"
+        [attr.aria-checked]="mode() === m.id"
+        (click)="mode.set(m.id)"
+      >
+        {{ m.label }}
+      </button>
+    }
+  </div>
+
   <figure class="map-frame">
-    <canvas #map class="map" role="img" [attr.aria-label]="'Relief map of ' + world().name"></canvas>
+    <canvas #map class="map" role="img" [attr.aria-label]="mode() + ' map of ' + world().name"></canvas>
+    <div class="lat lat-n">{{ formatLat(world().climate.latNorth) }}</div>
+    <div class="lat lat-s">{{ formatLat(world().climate.latSouth) }}</div>
+    <div class="wind" [title]="'Prevailing wind from the ' + world().climate.windFrom">
+      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+        <g [attr.transform]="'rotate(' + windAngle() + ' 20 20)'">
+          <line x1="6" y1="20" x2="32" y2="20" stroke="currentColor" stroke-width="2.5" />
+          <path d="M26 13 L34 20 L26 27" fill="none" stroke="currentColor" stroke-width="2.5" />
+        </g>
+      </svg>
+      <span>wind</span>
+    </div>
+    @if (mode() !== 'relief') {
+      <div class="legend" [class.temp]="mode() === 'temperature'" [class.wet]="mode() === 'moisture'">
+        <span>{{ mode() === 'temperature' ? 'cold' : 'arid' }}</span>
+        <i></i>
+        <span>{{ mode() === 'temperature' ? 'hot' : 'wet' }}</span>
+      </div>
+    }
   </figure>
+
   <dl class="facts">
     <div><dt>Land</dt><dd>{{ world().stats.landRatio | percent: '1.0-0' }}</dd></div>
     <div><dt>Landmasses</dt><dd>{{ world().stats.islandCount }}</dd></div>
@@ -12,5 +47,21 @@
       <dt>Highest peak</dt>
       <dd>{{ (world().stats.peak - world().heightmap.seaLevel) * 9000 | number: '1.0-0' }} m</dd>
     </div>
+    <div>
+      <dt>Latitudes</dt>
+      <dd>{{ formatLat(world().climate.latNorth) }} – {{ formatLat(world().climate.latSouth) }}</dd>
+    </div>
+    <div>
+      <dt>Mean temperature</dt>
+      <dd>{{ world().climateStats.meanLandTemp | number: '1.0-0' }} °C</dd>
+    </div>
+    <div>
+      <dt>Range</dt>
+      <dd>
+        {{ world().climateStats.minTemp | number: '1.0-0' }} to
+        {{ world().climateStats.maxTemp | number: '1.0-0' }} °C
+      </dd>
+    </div>
+    <div><dt>Prevailing wind</dt><dd>from the {{ world().climate.windFrom }}</dd></div>
   </dl>
 </main>

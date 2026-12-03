@@ -1,4 +1,7 @@
 import { Heightmap } from './terrain';
+import { Climate } from './climate';
+
+export type MapMode = 'relief' | 'temperature' | 'moisture';
 
 type Stop = readonly [number, number, number, number];
 
@@ -74,6 +77,65 @@ export function paintTerrain(map: Heightmap, out: Uint8ClampedArray): void {
         out[o + 1] = rgb[1];
         out[o + 2] = rgb[2];
       }
+      out[o + 3] = 255;
+    }
+  }
+}
+
+const TEMP: Stop[] = [
+  [-25, 70, 60, 140],
+  [-10, 90, 140, 210],
+  [0, 210, 232, 240],
+  [10, 236, 224, 150],
+  [20, 232, 150, 70],
+  [30, 180, 50, 40],
+];
+const WET: Stop[] = [
+  [0.0, 196, 160, 96],
+  [0.3, 222, 206, 140],
+  [0.55, 132, 178, 96],
+  [0.8, 52, 128, 104],
+  [1.0, 36, 84, 132],
+];
+
+function hillshade(map: Heightmap, x: number, y: number): number {
+  const { width, height, data } = map;
+  const i = y * width + x;
+  const ex = data[i + (x < width - 1 ? 1 : 0)] - data[i - (x > 0 ? 1 : 0)];
+  const ey = data[i + (y < height - 1 ? width : 0)] - data[i - (y > 0 ? width : 0)];
+  return Math.max(-0.35, Math.min(0.35, (ex + ey) * 0.7 * 9 * 2.2));
+}
+
+/** Paints a thematic climate map (temperature or moisture) with light relief shading. */
+export function paintClimate(
+  map: Heightmap,
+  climate: Climate,
+  mode: 'temperature' | 'moisture',
+  out: Uint8ClampedArray,
+): void {
+  const { width, height, data, seaLevel } = map;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const o = i * 4;
+      const sea = data[i] <= seaLevel;
+      let rgb: [number, number, number];
+      if (mode === 'temperature') {
+        rgb = ramp(TEMP, climate.temperature[i]);
+        if (sea) {
+          const s = ramp(SEA, data[i] / seaLevel);
+          rgb = [s[0] * 0.7 + rgb[0] * 0.3, s[1] * 0.7 + rgb[1] * 0.3, s[2] * 0.7 + rgb[2] * 0.3];
+        }
+      } else {
+        rgb = sea ? ramp(SEA, data[i] / seaLevel) : ramp(WET, climate.moisture[i]);
+      }
+      if (!sea) {
+        const f = 1 + hillshade(map, x, y);
+        rgb = [rgb[0] * f, rgb[1] * f, rgb[2] * f];
+      }
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
       out[o + 3] = 255;
     }
   }

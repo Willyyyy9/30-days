@@ -89,3 +89,37 @@ have causes rooted in the geography, and an ambient soundtrack generated from th
 
 **Next (Day 2)**: climate model: temperature from latitude/altitude, moisture from prevailing
 winds with rain shadows; add a map-mode switcher (relief / temperature / moisture).
+
+## Day 2 — 2026-12-03
+
+**Done**
+- New `engine/climate.ts`, wired into `generateWorld` via its own RNG fork (`climate`), so
+  terrain from Day 1 is unchanged for every seed.
+  - Each world is a slice of a planet: a seeded latitude band (22–48° tall, centred
+    anywhere between 55°S and 55°N).
+  - **Temperature**: cosine latitude profile, altitude lapse (~6.4 °C/km), light noise; seas
+    moderated toward 4–28 °C.
+  - **Prevailing wind** from Earth-like bands (trade winds from the east in the tropics,
+    westerlies at mid latitudes, polar easterlies) with a seeded veer.
+  - **Rainfall** by advecting humid air downwind across the map (cells processed in order of
+    projection on the wind vector, bilinear upwind sampling): air recharges over sea, drops
+    rain over land, heavily where it is forced uphill (measured on a smoothed surface), so
+    windward coasts are wet and lee sides sit in rain shadow. 92nd-percentile normalisation,
+    blur, plus a regional noise term for storm-track variety.
+  - `climateStats`: mean/min/max land temperature, mean moisture.
+- Map mode switcher on the world page: Relief / Temperature / Rainfall, with thematic colour
+  ramps and soft relief shading, latitude labels on the map corners, a wind arrow, and
+  legends. New facts: latitudes, mean temperature, range, prevailing wind.
+- Tests: +2 specs (reproducibility, mountains colder than lowlands in the same row, moisture
+  bounds, wind naming). 12/12 passing; build green.
+
+**Decisions**
+- Tuned rainfall twice after visual checks: the first pass dried out within a few cells of
+  the coast. Lift now uses a blurred heightmap and a lower base rate.
+- Thematic modes keep the sea in the relief palette (tinted for temperature) so coastlines
+  stay readable.
+
+**Milestones**: none new (M1 reached Day 1).
+
+**Next (Day 3)**: biomes from temperature × moisture (Whittaker-style), a biome map mode with
+legend, and make biome colouring the default "atlas" look.

@@ -64,3 +64,32 @@ describe('generateWorld', () => {
     expect(w.stats.landRatio).toBeLessThan(0.95);
   });
 });
+
+describe('climate', () => {
+  it('is reproducible and cooler on mountains', () => {
+    const w = generateWorld('climate test', 120, 80);
+    const again = generateWorld('climate test', 120, 80);
+    expect(Array.from(w.climate.moisture)).toEqual(Array.from(again.climate.moisture));
+
+    const { data, seaLevel, width } = w.heightmap;
+    // Compare highest land cell to the lowest land cell in the same row.
+    let peakI = 0;
+    for (let i = 0; i < data.length; i++) if (data[i] > data[peakI]) peakI = i;
+    const row = Math.floor(peakI / width);
+    let lowI = -1;
+    for (let x = 0; x < width; x++) {
+      const i = row * width + x;
+      if (data[i] > seaLevel && (lowI < 0 || data[i] < data[lowI])) lowI = i;
+    }
+    expect(w.climate.temperature[peakI]).toBeLessThan(w.climate.temperature[lowI]);
+  });
+
+  it('keeps moisture in [0,1] and names a wind direction', () => {
+    const w = generateWorld('rain shadow', 120, 80);
+    for (const m of w.climate.moisture) {
+      expect(m).toBeGreaterThanOrEqual(0);
+      expect(m).toBeLessThanOrEqual(1);
+    }
+    expect(w.climate.windFrom).toMatch(/north|south|east|west/);
+  });
+});
