@@ -123,3 +123,29 @@ winds with rain shadows; add a map-mode switcher (relief / temperature / moistur
 
 **Next (Day 3)**: biomes from temperature × moisture (Whittaker-style), a biome map mode with
 legend, and make biome colouring the default "atlas" look.
+
+## Day 3 — 2026-12-04
+
+**Done**
+- New `engine/biomes.ts`: 13 land biomes plus open sea (glacier, tundra, cold steppe, boreal
+  forest, desert, grassland, scrub & heath, temperate forest, temperate rainforest, savanna,
+  tropical seasonal forest, tropical rainforest, alpine rock), each with an antique-atlas colour.
+  Whittaker-style `classifyBiome(temp, moisture, altitude)` with altitude overrides above the
+  tree line. `generateBiomes` produces a per-cell biome map and land-area shares (entries under
+  0.5% are hidden).
+- New default **Atlas** map mode (`paintBiomes`): biome colours with relief shading, depth-tinted
+  sea with pale shallows, inked coastline. Mode switcher is now Atlas / Relief / Temperature /
+  Rainfall.
+- "Lands & biomes" legend under the map (swatch, name, % of land) and a "Dominant land" fact.
+- Tests: +2 specs (classification extremes; land/sea biome consistency and shares). 14/14
+  passing, build green; checked three seeds visually with Playwright.
+
+**Decisions**
+- Biomes are derived, not random: no new RNG fork, so they follow climate tuning automatically.
+- Tropical worlds currently skew dry (savanna/desert). Accepted for now; will retune moisture
+  once rivers and lakes exist (Day 4) since water bodies should add local humidity.
+
+**Milestones**: none new.
+
+**Next (Day 4)**: hydrology: depression filling (priority-flood), flow directions and
+accumulation, rivers drawn as tapering lines on the atlas, lakes in filled basins.

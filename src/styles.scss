@@ -146,3 +146,18 @@ button.link {
 .legend i { display: block; width: clamp(60px, 14vw, 140px); height: 8px; border: 1px solid rgba(255, 255, 255, 0.7); }
 .legend.temp i { background: linear-gradient(90deg, #463c8c, #5a8cd2, #d2e8f0, #ece096, #e89646, #b43228); }
 .legend.wet i { background: linear-gradient(90deg, #c4a060, #decd8c, #84b260, #348068, #245484); }
+
+/* Biome legend */
+.biome-legend { margin-top: 1.25rem; }
+.biome-legend h2 {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  color: var(--ink-soft); font-size: 1.2rem; margin: 0 0 0.5rem;
+}
+.biome-legend ul {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.35rem 1.5rem;
+}
+.biome-legend li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; }
+.biome-legend i { width: 1.1rem; height: 1.1rem; border: 1px solid var(--ink-soft); flex: none; }
+.biome-legend .b-name { flex: 1; }
+.biome-legend .b-share { color: var(--ink-soft); font-variant-numeric: tabular-nums; }

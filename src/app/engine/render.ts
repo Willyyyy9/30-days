@@ -1,7 +1,9 @@
 import { Heightmap } from './terrain';
 import { Climate } from './climate';
 
-export type MapMode = 'relief' | 'temperature' | 'moisture';
+import { BIOMES, Biomes } from './biomes';
+
+export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture';
 
 type Stop = readonly [number, number, number, number];
 
@@ -133,6 +135,43 @@ export function paintClimate(
         const f = 1 + hillshade(map, x, y);
         rgb = [rgb[0] * f, rgb[1] * f, rgb[2] * f];
       }
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
+      out[o + 3] = 255;
+    }
+  }
+}
+
+/**
+ * The default "atlas" look: biome colours, relief shading, depth-tinted sea and an
+ * inked coastline with a faint offshore halo, like a hand-coloured engraved map.
+ */
+export function paintBiomes(map: Heightmap, biomes: Biomes, out: Uint8ClampedArray): void {
+  const { width, height, data, seaLevel } = map;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const o = i * 4;
+      const e = data[i];
+      let rgb: [number, number, number];
+      if (e <= seaLevel) {
+        const d = e / seaLevel;
+        rgb = ramp(SEA, d);
+        // Pale shallows ring around coasts.
+        if (d > 0.93) rgb = [rgb[0] + 18, rgb[1] + 20, rgb[2] + 14];
+      } else {
+        const c = BIOMES[biomes.map[i]].color;
+        const f = 1 + hillshade(map, x, y) * 0.9;
+        rgb = [c[0] * f, c[1] * f, c[2] * f];
+      }
+      const coast =
+        e > seaLevel &&
+        ((x > 0 && data[i - 1] <= seaLevel) ||
+          (x < width - 1 && data[i + 1] <= seaLevel) ||
+          (y > 0 && data[i - width] <= seaLevel) ||
+          (y < height - 1 && data[i + width] <= seaLevel));
+      if (coast) rgb = [58, 46, 34];
       out[o] = rgb[0];
       out[o + 1] = rgb[1];
       out[o + 2] = rgb[2];

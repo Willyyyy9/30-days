@@ -93,3 +93,27 @@ describe('climate', () => {
     expect(w.climate.windFrom).toMatch(/north|south|east|west/);
   });
 });
+
+import { BIOME, classifyBiome } from './biomes';
+
+describe('biomes', () => {
+  it('classifies the Whittaker extremes', () => {
+    expect(classifyBiome(26, 0.9, 0.1)).toBe(BIOME['rainforest']);
+    expect(classifyBiome(26, 0.05, 0.1)).toBe(BIOME['desert']);
+    expect(classifyBiome(-15, 0.5, 0.1)).toBe(BIOME['glacier']);
+    expect(classifyBiome(10, 0.5, 0.8)).toBe(BIOME['alpine']);
+    expect(classifyBiome(2, 0.6, 0.2)).toBe(BIOME['boreal']);
+  });
+
+  it('assigns land biomes only on land and shares sum to 1', () => {
+    const w = generateWorld('biome test', 120, 80);
+    const { data, seaLevel } = w.heightmap;
+    for (let i = 0; i < data.length; i++) {
+      if (data[i] <= seaLevel) expect(w.biomes.map[i]).toBe(0);
+      else expect(w.biomes.map[i]).toBeGreaterThan(0);
+    }
+    const total = w.biomes.shares.reduce((s, b) => s + b.share, 0);
+    expect(total).toBeGreaterThan(0.95);
+    expect(total).toBeLessThanOrEqual(1.0000001);
+  });
+});
