@@ -77,6 +77,14 @@
         {{ world().climateStats.maxTemp | number: '1.0-0' }} °C
       </dd>
     </div>
+    <div><dt>River mouths</dt><dd>{{ riverMouths() }}</dd></div>
+    <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
+    @if (world().hydrology.longestCourse > 0) {
+      <div>
+        <dt>Longest river</dt>
+        <dd>{{ world().hydrology.longestCourse * kmPerCell | number: '1.0-0' }} km</dd>
+      </div>
+    }
     @if (world().biomes.shares.length) {
       <div><dt>Dominant land</dt><dd>{{ world().biomes.shares[0].biome.name }}</dd></div>
     }

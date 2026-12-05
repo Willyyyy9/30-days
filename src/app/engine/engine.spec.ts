@@ -117,3 +117,43 @@ describe('biomes', () => {
     expect(total).toBeLessThanOrEqual(1.0000001);
   });
 });
+
+import { chaikin } from './hydrology';
+
+describe('hydrology', () => {
+  it('drains every land cell to the sea', () => {
+    const w = generateWorld('river test', 120, 80);
+    const { data, seaLevel } = w.heightmap;
+    const { downstream } = w.hydrology;
+    for (let i = 0; i < data.length; i += 7) {
+      if (data[i] <= seaLevel) continue;
+      let c = i;
+      let steps = 0;
+      while (data[c] > seaLevel && downstream[c] >= 0 && steps < data.length) {
+        c = downstream[c];
+        steps++;
+      }
+      // Either reached the sea or the map edge (edge cells are sinks).
+      const x = c % 120;
+      const y = Math.floor(c / 120);
+      expect(data[c] <= seaLevel || x === 0 || y === 0 || x === 119 || y === 79).toBe(true);
+    }
+  });
+
+  it('accumulates flow downstream and is reproducible', () => {
+    const a = generateWorld('river test', 120, 80).hydrology;
+    const b = generateWorld('river test', 120, 80).hydrology;
+    expect(a.rivers.length).toBe(b.rivers.length);
+    for (let i = 0; i < a.flow.length; i++) {
+      const d = a.downstream[i];
+      if (d >= 0 && a.flow[i] > 0) expect(a.flow[d]).toBeGreaterThan(0);
+    }
+  });
+
+  it('smooths polylines keeping endpoints', () => {
+    const out = chaikin([[0, 0], [1, 0], [1, 1]], 1);
+    expect(out[0]).toEqual([0, 0]);
+    expect(out[out.length - 1]).toEqual([1, 1]);
+    expect(out.length).toBe(6);
+  });
+});

@@ -2,10 +2,15 @@ import { Heightmap } from './terrain';
 import { Climate } from './climate';
 
 import { BIOMES, Biomes } from './biomes';
+import { Hydrology } from './hydrology';
 
 export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture';
 
 type Stop = readonly [number, number, number, number];
+
+/** Inland water colour, shared by lakes and rivers. */
+export const LAKE = [74, 118, 148] as const;
+export const RIVER_COLOR = 'rgb(60, 104, 136)';
 
 // Parchment-toned elevation ramp: deep sea → shallows → lowland → highland → snow.
 const SEA: Stop[] = [
@@ -37,7 +42,7 @@ function ramp(stops: Stop[], t: number): [number, number, number] {
 }
 
 /** Paints a shaded-relief map of the heightmap into an RGBA buffer. */
-export function paintTerrain(map: Heightmap, out: Uint8ClampedArray): void {
+export function paintTerrain(map: Heightmap, out: Uint8ClampedArray, lake?: Uint8Array): void {
   const { width, height, data, seaLevel } = map;
   // Light from the north-west, as on classic atlases.
   const lx = -0.7;
@@ -52,6 +57,8 @@ export function paintTerrain(map: Heightmap, out: Uint8ClampedArray): void {
 
       if (e <= seaLevel) {
         rgb = ramp(SEA, e / seaLevel);
+      } else if (lake?.[i]) {
+        rgb = [LAKE[0], LAKE[1], LAKE[2]];
       } else {
         rgb = ramp(LAND, (e - seaLevel) / (1 - seaLevel));
         const ex = data[i + (x < width - 1 ? 1 : 0)] - data[i - (x > 0 ? 1 : 0)];
@@ -147,7 +154,12 @@ export function paintClimate(
  * The default "atlas" look: biome colours, relief shading, depth-tinted sea and an
  * inked coastline with a faint offshore halo, like a hand-coloured engraved map.
  */
-export function paintBiomes(map: Heightmap, biomes: Biomes, out: Uint8ClampedArray): void {
+export function paintBiomes(
+  map: Heightmap,
+  biomes: Biomes,
+  out: Uint8ClampedArray,
+  lake?: Uint8Array,
+): void {
   const { width, height, data, seaLevel } = map;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -160,6 +172,8 @@ export function paintBiomes(map: Heightmap, biomes: Biomes, out: Uint8ClampedArr
         rgb = ramp(SEA, d);
         // Pale shallows ring around coasts.
         if (d > 0.93) rgb = [rgb[0] + 18, rgb[1] + 20, rgb[2] + 14];
+      } else if (lake?.[i]) {
+        rgb = [LAKE[0], LAKE[1], LAKE[2]];
       } else {
         const c = BIOMES[biomes.map[i]].color;
         const f = 1 + hillshade(map, x, y) * 0.9;
@@ -178,4 +192,34 @@ export function paintBiomes(map: Heightmap, biomes: Biomes, out: Uint8ClampedArr
       out[o + 3] = 255;
     }
   }
+}
+
+/**
+ * Draws rivers as tapering inked lines over an already-painted map.
+ * `scale` is canvas pixels per map cell.
+ */
+export function drawRivers(
+  ctx: CanvasRenderingContext2D,
+  hydro: Hydrology,
+  threshold: number,
+  scale: number,
+  alpha = 1,
+): void {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = RIVER_COLOR;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const r of hydro.rivers) {
+    const p = r.points;
+    for (let i = 1; i < p.length; i++) {
+      const q = r.flow[i] / threshold;
+      ctx.lineWidth = scale * Math.min(2.6, 0.32 + 0.38 * Math.log2(q + 1));
+      ctx.beginPath();
+      ctx.moveTo(p[i - 1][0] * scale, p[i - 1][1] * scale);
+      ctx.lineTo(p[i][0] * scale, p[i][1] * scale);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }

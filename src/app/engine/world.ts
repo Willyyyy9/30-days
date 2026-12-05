@@ -1,5 +1,6 @@
 import { Rng } from './rng';
 import { Biomes, generateBiomes } from './biomes';
+import { Hydrology, generateHydrology } from './hydrology';
 import { Climate, ClimateStats, climateStats, generateClimate } from './climate';
 import { Heightmap, TerrainStats, generateHeightmap, terrainStats } from './terrain';
 
@@ -14,6 +15,7 @@ export interface World {
   climate: Climate;
   climateStats: ClimateStats;
   biomes: Biomes;
+  hydrology: Hydrology;
 }
 
 /** Normalises user input into a canonical seed (case- and whitespace-insensitive). */
@@ -36,5 +38,6 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
     climate,
     climateStats: climateStats(heightmap, climate),
     biomes: generateBiomes(heightmap, climate),
+    hydrology: generateHydrology(heightmap, climate),
   };
 }

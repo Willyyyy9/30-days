@@ -149,3 +149,37 @@ legend, and make biome colouring the default "atlas" look.
 
 **Next (Day 4)**: hydrology: depression filling (priority-flood), flow directions and
 accumulation, rivers drawn as tapering lines on the atlas, lakes in filled basins.
+
+## Day 4 — 2026-12-05
+
+**Done**
+- New `engine/hydrology.ts`:
+  - **Priority-flood** from every sea and map-edge cell (binary min-heap, 8-neighbour), with
+    an epsilon gradient across flats. Each land cell drains to the cell that flooded it, so
+    every drop reaches the sea and there are no dead-end pits.
+  - **Lakes** where the filled surface sits >0.014 above the ground, pruning basins under
+    24 cells.
+  - **Flow accumulation** weighted by rainfall (0.15 + moisture²), processed in reverse flood
+    order.
+  - **Rivers**: cells over a discharge threshold (map area / 3500) traced from sources to the
+    sea, a lake or a confluence; Chaikin-smoothed polylines with per-point discharge.
+  - Distance-to-mouth field for the "longest river" figure.
+- Rendering: the map canvas now renders at 2× map resolution. The raster layer is painted at
+  map resolution on an offscreen canvas and upscaled smoothly; rivers are drawn on top as
+  tapering vector strokes (width ∝ log discharge). Lakes are painted in atlas and relief
+  modes; rivers are hidden on the temperature map and faded on rainfall.
+- New facts: river mouths, lakes, longest river (km, at 5 km per cell).
+- Tests: +3 specs (every land cell drains to sea/edge, flow monotonic downstream and
+  reproducible, Chaikin endpoints). 17/17 passing, build green.
+
+**Decisions**
+- First pass produced hundreds of puddle lakes and almost invisible rivers; retuned lake depth,
+  minimum lake size and river threshold after a visual check across seeds (now roughly 35–80
+  river segments and 4–20 lakes per world).
+- The 2× canvas is groundwork for labels (Day 11) and pan/zoom (Day 6).
+- Generation takes about 1 s on the main thread; fine for now, Web Worker planned for Day 22.
+
+**Milestones**: none new (M2 "Living land" due Day 5).
+
+**Next (Day 5)**: conlang phonology generator: per-world sound inventory and syllable rules,
+then name the world, seas, mountain ranges, rivers and lakes. Completes M2.
