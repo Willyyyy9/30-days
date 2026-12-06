@@ -1,6 +1,7 @@
 import { Rng } from './rng';
 import { Biomes, generateBiomes } from './biomes';
 import { Hydrology, generateHydrology } from './hydrology';
+import { Names, generateNames } from './naming';
 import { Climate, ClimateStats, climateStats, generateClimate } from './climate';
 import { Heightmap, TerrainStats, generateHeightmap, terrainStats } from './terrain';
 
@@ -16,6 +17,7 @@ export interface World {
   climateStats: ClimateStats;
   biomes: Biomes;
   hydrology: Hydrology;
+  names: Names;
 }
 
 /** Normalises user input into a canonical seed (case- and whitespace-insensitive). */
@@ -29,15 +31,17 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
   const rng = new Rng(seed);
   const heightmap = generateHeightmap(rng.fork('terrain'), width, height);
   const climate = generateClimate(rng.fork('climate'), heightmap);
+  const hydrology = generateHydrology(heightmap, climate);
+  const names = generateNames(rng.fork('naming'), heightmap, hydrology);
   return {
     seed,
-    // Placeholder until the conlang naming system lands (roadmap: Day 5).
-    name: seed.replace(/\b\w/g, (c) => c.toUpperCase()),
+    name: names.worldName,
     heightmap,
     stats: terrainStats(heightmap),
     climate,
     climateStats: climateStats(heightmap, climate),
     biomes: generateBiomes(heightmap, climate),
-    hydrology: generateHydrology(heightmap, climate),
+    hydrology,
+    names,
   };
 }

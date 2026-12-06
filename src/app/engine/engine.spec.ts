@@ -157,3 +157,35 @@ describe('hydrology', () => {
     expect(out.length).toBe(6);
   });
 });
+
+import { generateLanguage, placeName } from './language';
+
+describe('language & naming', () => {
+  it('generates a reproducible language with a full lexicon', () => {
+    const a = generateLanguage(new Rng('tongue'));
+    const b = generateLanguage(new Rng('tongue'));
+    expect(a).toEqual(b);
+    expect(Object.keys(a.lexicon).length).toBe(14);
+    expect(new Set(Object.values(a.lexicon)).size).toBeGreaterThan(10);
+  });
+
+  it('produces capitalised, bounded names', () => {
+    const lang = generateLanguage(new Rng('names'));
+    const rng = new Rng('x');
+    for (let i = 0; i < 100; i++) {
+      const n = placeName(rng, lang, 'river');
+      expect(n.charAt(0)).toBe(n.charAt(0).toUpperCase());
+      expect(n.length).toBeLessThan(40);
+    }
+  });
+
+  it('names the world and notable features distinctly', () => {
+    const w = generateWorld('salt harbour', 160, 110);
+    expect(w.name.length).toBeGreaterThan(2);
+    const kinds = new Set(w.names.features.map((f) => f.kind));
+    expect(kinds.has('sea')).toBe(true);
+    expect(kinds.has('peak')).toBe(true);
+    const names = w.names.features.map((f) => f.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+});

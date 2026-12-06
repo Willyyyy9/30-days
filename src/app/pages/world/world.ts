@@ -18,7 +18,7 @@ import { riverThreshold } from '../../engine/hydrology';
 const RENDER_SCALE = 2;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawRivers, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
+import { MapMode, drawLabels, drawRivers, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -47,6 +47,39 @@ export class WorldPage {
   });
 
   protected readonly kmPerCell = KM_PER_CELL;
+  protected readonly showLabels = signal(true);
+  private readonly fontsReady = signal(0);
+  protected readonly gazetteer = computed(() => {
+    const groups: { title: string; kinds: string[] }[] = [
+      { title: 'Seas & lands', kinds: ['sea', 'landmass', 'island'] },
+      { title: 'Heights', kinds: ['peak'] },
+      { title: 'Waters', kinds: ['river', 'lake'] },
+    ];
+    const f = this.world().names.features;
+    return groups
+      .map((g) => ({ title: g.title, items: f.filter((x) => g.kinds.includes(x.kind)) }))
+      .filter((g) => g.items.length);
+  });
+  protected readonly lexicon = computed(() =>
+    Object.entries(this.world().names.language.lexicon).slice(0, 10),
+  );
+
+  protected describe(kind: string, size: number, seaLevel: number): string {
+    switch (kind) {
+      case 'peak':
+        return `mountain, ${Math.round(((size - seaLevel) * 9000) / 10) * 10} m`;
+      case 'landmass':
+        return `continent, ${Math.round(size * KM_PER_CELL * KM_PER_CELL).toLocaleString('en')} km²`;
+      case 'island':
+        return `island, ${Math.round(size * KM_PER_CELL * KM_PER_CELL).toLocaleString('en')} km²`;
+      case 'lake':
+        return `lake, ${Math.round(size * KM_PER_CELL * KM_PER_CELL).toLocaleString('en')} km²`;
+      case 'river':
+        return 'river';
+      default:
+        return 'ocean';
+    }
+  }
   protected readonly riverMouths = computed(
     () => this.world().hydrology.rivers.filter((r) => r.toSea).length,
   );
@@ -60,9 +93,12 @@ export class WorldPage {
   }
 
   constructor() {
+    document.fonts?.ready.then(() => this.fontsReady.update((v) => v + 1));
     effect(() => {
       const w = this.world();
       const mode = this.mode();
+      // Re-render once web fonts are in so labels use the atlas typeface.
+      this.fontsReady();
       this.title.setTitle(`${w.name} · The Unwritten Atlas`);
       const el = this.canvas().nativeElement;
       const { width, height } = w.heightmap;
@@ -90,6 +126,7 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
+      if (this.showLabels()) drawLabels(ctx, w.names.features, RENDER_SCALE);
     });
   }
 }

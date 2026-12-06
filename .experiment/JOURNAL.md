@@ -183,3 +183,39 @@ accumulation, rivers drawn as tapering lines on the atlas, lakes in filled basin
 
 **Next (Day 5)**: conlang phonology generator: per-world sound inventory and syllable rules,
 then name the world, seas, mountain ranges, rivers and lakes. Completes M2.
+
+## Day 5 — 2026-12-06
+
+**Done**
+- New `engine/language.ts`: a per-world constructed language. Each world picks a consonant
+  inventory, vowel set, codas, syllable shapes, characteristic endings, a compound joiner
+  (none, apostrophe or hyphen) and modifier order, then builds a 14-morpheme lexicon (land,
+  sea, river, lake, mountain, island, bay, great, old, north, south, white, red, deep) and a
+  name for the tongue itself. `placeName` compounds fresh roots with morphemes and
+  descriptors; `tidy` collapses tripled letters and breaks up harsh consonant clusters;
+  `Namer` guarantees unique names.
+- New `engine/naming.ts`: names the world, its ocean (deepest water away from the edges),
+  up to 6 landmasses (continent vs island by relative size), the 4 highest well-separated
+  peaks, the 6 largest rivers by mouth discharge, and the 4 largest lakes, each with a label
+  anchor.
+- **The world's name now comes from its own language** (seed shown underneath with the
+  tongue's name), replacing the title-cased seed placeholder.
+- Map labels (`drawLabels`): engraved-style canvas text by feature class (spaced capitals for
+  continents and seas, italics for waters, peak triangles), with a halo and simple
+  overlap rejection. A "names" toggle hides them.
+- Gazetteer section: Seas & lands, Heights, Waters (with areas in km² and peak heights), and
+  "Words of <tongue>" showing the lexicon.
+- Tests: +3 specs (language reproducible with full lexicon, capitalised bounded names,
+  world features named distinctly). 20/20 passing, build green.
+
+**Decisions**
+- Naming uses its own RNG forks (`naming` → `language`, `names`), so terrain/climate are
+  untouched for existing seeds; only the displayed world name changed.
+- Label placement is deliberately simple; proper curved labels and collision handling remain
+  Day 11.
+
+**Milestones**: ✅ M2 Living land reached (terrain, climate, biomes, rivers, lakes, named
+features in a world-specific language).
+
+**Next (Day 6)**: map interaction: pan and zoom (wheel/pinch/drag) and a hover inspector
+showing elevation, temperature, rainfall, biome and the nearest named feature.

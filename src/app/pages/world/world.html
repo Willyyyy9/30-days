@@ -1,7 +1,9 @@
 <main class="world">
   <nav class="crumbs"><a routerLink="/">← another word</a></nav>
   <h1 class="world-name">{{ world().name }}</h1>
-  <p class="seed-line">seed: <code>{{ world().seed }}</code></p>
+  <p class="seed-line">
+    seed: <code>{{ world().seed }}</code> · in the {{ world().names.language.name }} tongue
+  </p>
 
   <div class="map-toolbar" role="radiogroup" aria-label="Map mode">
     @for (m of modes; track m.id) {
@@ -16,6 +18,10 @@
         {{ m.label }}
       </button>
     }
+    <label class="toggle">
+      <input type="checkbox" [checked]="showLabels()" (change)="showLabels.set(!showLabels())" />
+      names
+    </label>
   </div>
 
   <figure class="map-frame">
@@ -54,6 +60,30 @@
       </ul>
     </section>
   }
+
+  <section class="gazetteer" aria-label="Gazetteer">
+    @for (g of gazetteer(); track g.title) {
+      <div class="gz-group">
+        <h2>{{ g.title }}</h2>
+        <ul>
+          @for (f of g.items; track f.name) {
+            <li>
+              <span class="gz-name">{{ f.name }}</span>
+              <span class="gz-kind">{{ describe(f.kind, f.size, world().heightmap.seaLevel) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    <div class="gz-group">
+      <h2>Words of {{ world().names.language.name }}</h2>
+      <ul class="lexicon">
+        @for (e of lexicon(); track e[0]) {
+          <li><span class="gz-name">{{ e[1] }}</span> <span class="gz-kind">{{ e[0] }}</span></li>
+        }
+      </ul>
+    </div>
+  </section>
 
   <dl class="facts">
     <div><dt>Land</dt><dd>{{ world().stats.landRatio | percent: '1.0-0' }}</dd></div>
