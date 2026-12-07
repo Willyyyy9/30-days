@@ -242,6 +242,20 @@ export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
   const order: FeatureKind[] = ['landmass', 'sea', 'peak', 'river', 'lake', 'island'];
   ctx.save();
+  // Peak markers are always drawn, even when their name doesn't fit.
+  for (const f of features) {
+    if (f.kind !== 'peak') continue;
+    const mx = f.x * scale;
+    const my = f.y * scale;
+    const s = 3.2 * scale;
+    ctx.fillStyle = '#3b2a1c';
+    ctx.beginPath();
+    ctx.moveTo(mx, my - s);
+    ctx.lineTo(mx + s, my + s * 0.7);
+    ctx.lineTo(mx - s, my + s * 0.7);
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const kind of order) {
@@ -258,18 +272,6 @@ export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature
       if (box.x0 < 0 || box.x1 > ctx.canvas.width || box.y0 < 0 || box.y1 > ctx.canvas.height) continue;
       if (placed.some((p) => p.x0 < box.x1 && p.x1 > box.x0 && p.y0 < box.y1 && p.y1 > box.y0)) continue;
       placed.push(box);
-      if (kind === 'peak') {
-        const mx = f.x * scale;
-        const my = f.y * scale;
-        const s = 3.2 * scale;
-        ctx.fillStyle = '#3b2a1c';
-        ctx.beginPath();
-        ctx.moveTo(mx, my - s);
-        ctx.lineTo(mx + s, my + s * 0.7);
-        ctx.lineTo(mx - s, my + s * 0.7);
-        ctx.closePath();
-        ctx.fill();
-      }
       if (kind !== 'sea') {
         ctx.lineWidth = 2.5 * scale;
         ctx.strokeStyle = 'rgba(243, 234, 215, 0.75)';

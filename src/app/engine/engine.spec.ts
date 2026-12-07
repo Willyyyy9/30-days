@@ -189,3 +189,28 @@ describe('language & naming', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 });
+
+import { clampPan, inspectCell } from './inspect';
+
+describe('inspector', () => {
+  it('reports sea depth, land elevation and a nearest feature', () => {
+    const w = generateWorld('salt harbour', 160, 110);
+    const { data, seaLevel, width } = w.heightmap;
+    const seaI = data.findIndex((v) => v <= seaLevel);
+    const landI = data.findIndex((v) => v > seaLevel + 0.05);
+    const sea = inspectCell(w, seaI % width, Math.floor(seaI / width), 1e9)!;
+    const land = inspectCell(w, landI % width, Math.floor(landI / width), 1e9)!;
+    expect(sea.water).toBe('sea');
+    expect(sea.elevation).toBeLessThanOrEqual(0);
+    expect(land.elevation).toBeGreaterThan(0);
+    expect(land.nearest).not.toBeNull();
+    expect(inspectCell(w, -1, 5, 1)).toBeNull();
+  });
+
+  it('clamps pan to keep content covering the viewport', () => {
+    expect(clampPan(50, 2, 100)).toBe(0);
+    expect(clampPan(-500, 2, 100)).toBe(-100);
+    expect(clampPan(-40, 2, 100)).toBe(-40);
+    expect(clampPan(-10, 1, 100)).toBe(0);
+  });
+});

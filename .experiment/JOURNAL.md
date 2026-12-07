@@ -219,3 +219,33 @@ features in a world-specific language).
 
 **Next (Day 6)**: map interaction: pan and zoom (wheel/pinch/drag) and a hover inspector
 showing elevation, temperature, rainfall, biome and the nearest named feature.
+
+## Day 6 — 2026-12-07
+
+**Done**
+- **Pan & zoom** on the world map: mouse-wheel zoom anchored on the cursor (1×–6×), drag to
+  pan, two-finger pinch zoom on touch, and on-map + / − / reset buttons. Implemented with a
+  CSS transform on the map canvas inside an overflow-hidden viewport; pan is clamped so the
+  map always fills the frame. A new world resets the view.
+- Map now renders at 3× cell resolution (1440×960 canvas) so rivers and labels stay crisp when
+  zoomed.
+- **Hover inspector** (new `engine/inspect.ts`): biome (or open sea / lake), elevation or sea
+  depth, temperature, rainfall, a "river" tag on river cells, and the nearest named feature
+  with distance and compass direction ("220 km west to *Shoush*"). Clicking or tapping pins
+  the card (with a close button), which makes it usable on phones.
+- Peak triangles are now always drawn even when their name label is crowded out, so the
+  inspector never points at an invisible mountain.
+- Tests: +2 specs (inspector sea/land/out-of-bounds, pan clamping). 22/22 passing, build
+  green; zoom, drag, hover and pin verified in Playwright.
+
+**Decisions**
+- CSS transform rather than redrawing the canvas per frame: zero-cost panning, and the 3×
+  render keeps detail up to roughly 3× zoom. Re-rendering a zoomed window at full detail can
+  come with the Web Worker (Day 22) if needed.
+- Sea depth uses a 6000 m scale, land elevation the existing 9000 m scale.
+
+**Milestones**: none new.
+
+**Next (Day 7)**: settlements: score habitability (fresh water, river mouths, coast, fertile
+biomes, flat ground, temperate climate), place cities/towns/villages with spacing, name
+them in the world's tongue, draw them on the map and list them in the gazetteer.

@@ -13,9 +13,11 @@ import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { generateWorld } from '../../engine/world';
 import { riverThreshold } from '../../engine/hydrology';
+import { CellInfo, clampPan, inspectCell } from '../../engine/inspect';
 
-/** Canvas pixels per map cell, so vector overlays (rivers, later labels) stay crisp. */
-const RENDER_SCALE = 2;
+/** Canvas pixels per map cell, so vector overlays stay crisp when zoomed in. */
+const RENDER_SCALE = 3;
+const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
 import { MapMode, drawLabels, drawRivers, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
@@ -47,6 +49,22 @@ export class WorldPage {
   });
 
   protected readonly kmPerCell = KM_PER_CELL;
+
+  // --- Pan & zoom -------------------------------------------------------------
+  private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  protected readonly zoom = signal(1);
+  protected readonly panX = signal(0);
+  protected readonly panY = signal(0);
+  protected readonly transform = computed(
+    () => `translate(${this.panX()}px, ${this.panY()}px) scale(${this.zoom()})`,
+  );
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private dragMoved = false;
+  private pinchStart: { dist: number; zoom: number } | null = null;
+
+  // --- Inspector --------------------------------------------------------------
+  protected readonly probe = signal<{ info: CellInfo; left: number; top: number } | null>(null);
+  protected readonly pinned = signal(false);
   protected readonly showLabels = signal(true);
   private readonly fontsReady = signal(0);
   protected readonly gazetteer = computed(() => {
@@ -92,7 +110,112 @@ export class WorldPage {
     return `${Math.abs(Math.round(lat))}°${lat >= 0 ? 'N' : 'S'}`;
   }
 
+  protected zoomBy(factor: number, cx?: number, cy?: number): void {
+    const el = this.viewport().nativeElement;
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const px = cx ?? w / 2;
+    const py = cy ?? h / 2;
+    const z0 = this.zoom();
+    const z1 = Math.max(1, Math.min(MAX_ZOOM, z0 * factor));
+    // Keep the content point under the cursor fixed.
+    const nx = px - ((px - this.panX()) / z0) * z1;
+    const ny = py - ((py - this.panY()) / z0) * z1;
+    this.zoom.set(z1);
+    this.panX.set(clampPan(nx, z1, w));
+    this.panY.set(clampPan(ny, z1, h));
+  }
+
+  protected resetView(): void {
+    this.zoom.set(1);
+    this.panX.set(0);
+    this.panY.set(0);
+  }
+
+  protected onWheel(ev: WheelEvent): void {
+    ev.preventDefault();
+    const r = this.viewport().nativeElement.getBoundingClientRect();
+    this.zoomBy(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+  }
+
+  protected onPointerDown(ev: PointerEvent): void {
+    (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+    this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    this.dragMoved = false;
+    if (this.pointers.size === 2) {
+      const [a, b] = [...this.pointers.values()];
+      this.pinchStart = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: this.zoom() };
+    }
+  }
+
+  protected onPointerMove(ev: PointerEvent): void {
+    const prev = this.pointers.get(ev.pointerId);
+    if (prev) {
+      const el = this.viewport().nativeElement;
+      if (this.pointers.size === 2 && this.pinchStart) {
+        this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        const [a, b] = [...this.pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        const r = el.getBoundingClientRect();
+        const target = (this.pinchStart.zoom * d) / this.pinchStart.dist;
+        this.zoomBy(target / this.zoom(), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        this.dragMoved = true;
+        return;
+      }
+      const dx = ev.clientX - prev.x;
+      const dy = ev.clientY - prev.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) this.dragMoved = true;
+      this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      this.panX.set(clampPan(this.panX() + dx, this.zoom(), el.clientWidth));
+      this.panY.set(clampPan(this.panY() + dy, this.zoom(), el.clientHeight));
+    }
+    if (!this.pinned() || this.pointers.size) this.updateProbe(ev);
+  }
+
+  protected onPointerUp(ev: PointerEvent): void {
+    this.pointers.delete(ev.pointerId);
+    if (this.pointers.size < 2) this.pinchStart = null;
+    if (!this.dragMoved && ev.type === 'pointerup') {
+      // A tap/click pins the inspector (essential on touch, handy with a mouse).
+      this.updateProbe(ev);
+      this.pinned.set(true);
+    }
+  }
+
+  protected onPointerLeave(): void {
+    if (!this.pinned()) this.probe.set(null);
+  }
+
+  protected closeProbe(): void {
+    this.pinned.set(false);
+    this.probe.set(null);
+  }
+
+  private updateProbe(ev: PointerEvent): void {
+    const canvas = this.canvas().nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    const w = this.world();
+    const x = ((ev.clientX - rect.left) / rect.width) * w.heightmap.width;
+    const y = ((ev.clientY - rect.top) / rect.height) * w.heightmap.height;
+    const info = inspectCell(w, x, y, riverThreshold(w.heightmap));
+    const vp = this.viewport().nativeElement.getBoundingClientRect();
+    this.probe.set(info ? { info, left: ev.clientX - vp.left, top: ev.clientY - vp.top } : null);
+  }
+
+  protected direction(dx: number, dy: number): string {
+    if (Math.hypot(dx, dy) < 1) return '';
+    const names = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+    const idx = Math.round((Math.atan2(dy, dx) / (Math.PI * 2)) * 8 + 8) % 8;
+    return names[idx];
+  }
+
   constructor() {
+    // A new world starts zoomed out with no probe.
+    effect(() => {
+      this.world();
+      this.resetView();
+      this.closeProbe();
+    });
     document.fonts?.ready.then(() => this.fontsReady.update((v) => v + 1));
     effect(() => {
       const w = this.world();

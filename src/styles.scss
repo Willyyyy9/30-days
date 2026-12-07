@@ -179,3 +179,44 @@ button.link {
 .gz-group li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.15rem 0; border-bottom: 1px dotted var(--paper-deep); }
 .gz-name { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; }
 .gz-kind { color: var(--ink-soft); font-size: 0.85rem; text-align: right; white-space: nowrap; }
+
+/* Pan & zoom, inspector */
+.map-viewport {
+  position: relative; overflow: hidden; touch-action: none; cursor: crosshair;
+  user-select: none;
+}
+.map-viewport.zoomed { cursor: grab; }
+.map-viewport.zoomed:active { cursor: grabbing; }
+.map-viewport .map { transform-origin: 0 0; will-change: transform; }
+.zoom-ctl {
+  position: absolute; left: calc(clamp(6px, 1.2vw, 14px) + 8px); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.zoom-ctl button {
+  width: 2rem; height: 2rem; padding: 0; font-size: 1.1rem; line-height: 1;
+  background: rgba(46, 36, 25, 0.78); color: var(--paper);
+}
+.probe {
+  position: absolute; z-index: 2; min-width: 11rem; max-width: 15rem;
+  transform: translate(14px, 14px);
+  background: rgba(251, 246, 234, 0.96); color: var(--ink);
+  border: 1px solid var(--ink-soft); box-shadow: 0 6px 18px rgba(40, 25, 10, 0.25);
+  padding: 0.55rem 0.75rem; font-size: 0.82rem; pointer-events: none;
+}
+.probe.flip-x { transform: translate(calc(-100% - 14px), 14px); }
+.probe.flip-y { transform: translate(14px, calc(-100% - 14px)); }
+.probe.flip-x.flip-y { transform: translate(calc(-100% - 14px), calc(-100% - 14px)); }
+.probe.pinned { pointer-events: auto; }
+.probe strong { font-family: var(--serif); font-size: 1.1rem; }
+.probe-tag {
+  margin-left: 0.4rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--sea); border: 1px solid currentColor; padding: 0 0.3rem;
+}
+.probe dl { display: grid; grid-template-columns: auto 1fr; gap: 0 0.75rem; margin: 0.35rem 0 0; }
+.probe dt { color: var(--ink-soft); }
+.probe dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.probe-near { margin: 0.4rem 0 0; font-family: var(--serif); font-size: 0.95rem; border-top: 1px dotted var(--paper-deep); padding-top: 0.3rem; }
+.probe-close {
+  position: absolute; top: 2px; right: 2px; background: none; color: var(--ink-soft);
+  padding: 0 0.35rem; font-size: 1rem;
+}

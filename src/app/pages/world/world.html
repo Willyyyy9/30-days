@@ -25,7 +25,70 @@
   </div>
 
   <figure class="map-frame">
-    <canvas #map class="map" role="img" [attr.aria-label]="mode() + ' map of ' + world().name"></canvas>
+    <div
+      #viewport
+      class="map-viewport"
+      [class.zoomed]="zoom() > 1"
+      (wheel)="onWheel($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+      (pointerleave)="onPointerLeave()"
+    >
+      <canvas
+        #map
+        class="map"
+        role="img"
+        [style.transform]="transform()"
+        [attr.aria-label]="mode() + ' map of ' + world().name"
+      ></canvas>
+      @if (probe(); as p) {
+        <div
+          class="probe"
+          [class.pinned]="pinned()"
+          [class.flip-x]="p.left > 260"
+          [class.flip-y]="p.top > 180"
+          [style.left.px]="p.left"
+          [style.top.px]="p.top"
+          (pointerdown)="$event.stopPropagation()"
+        >
+          @if (pinned()) {
+            <button type="button" class="probe-close" aria-label="Close" (click)="closeProbe()">×</button>
+          }
+          <strong>{{ p.info.biome }}</strong>
+          @if (p.info.river) {
+            <span class="probe-tag">river</span>
+          }
+          <dl>
+            <dt>{{ p.info.elevation < 0 ? 'Depth' : 'Elevation' }}</dt>
+            <dd>{{ (p.info.elevation < 0 ? -p.info.elevation : p.info.elevation) | number: '1.0-0' }} m</dd>
+            <dt>Temperature</dt>
+            <dd>{{ p.info.temperature | number: '1.0-0' }} °C</dd>
+            @if (!p.info.water) {
+              <dt>Rainfall</dt>
+              <dd>{{ p.info.moisture | percent: '1.0-0' }}</dd>
+            }
+          </dl>
+          @if (p.info.nearest; as n) {
+            <p class="probe-near">
+              @if (n.distance < 4) {
+                {{ n.feature.name }}
+              } @else {
+                {{ n.distance * kmPerCell | number: '1.0-0' }} km
+                {{ direction(n.feature.x - p.info.x - 0.5, n.feature.y - p.info.y - 0.5) }} to
+                <em>{{ n.feature.name }}</em>
+              }
+            </p>
+          }
+        </div>
+      }
+    </div>
+    <div class="zoom-ctl" (pointerdown)="$event.stopPropagation()">
+      <button type="button" aria-label="Zoom in" (click)="zoomBy(1.5)">+</button>
+      <button type="button" aria-label="Zoom out" (click)="zoomBy(1 / 1.5)" [disabled]="zoom() <= 1">−</button>
+      <button type="button" aria-label="Reset view" (click)="resetView()" [disabled]="zoom() <= 1">⤢</button>
+    </div>
     <div class="lat lat-n">{{ formatLat(world().climate.latNorth) }}</div>
     <div class="lat lat-s">{{ formatLat(world().climate.latSouth) }}</div>
     <div class="wind" [title]="'Prevailing wind from the ' + world().climate.windFrom">
