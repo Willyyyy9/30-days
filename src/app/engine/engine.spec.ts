@@ -214,3 +214,23 @@ describe('inspector', () => {
     expect(clampPan(-10, 1, 100)).toBe(0);
   });
 });
+
+describe('settlements', () => {
+  it('places spaced, named, reproducible settlements on land', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const again = generateWorld('salt harbour', 240, 160);
+    expect(w.settlements.map((s) => s.name)).toEqual(again.settlements.map((s) => s.name));
+    expect(w.settlements.length).toBeGreaterThan(5);
+    const { data, seaLevel, width } = w.heightmap;
+    for (const s of w.settlements) {
+      const i = Math.floor(s.y) * width + Math.floor(s.x);
+      expect(data[i]).toBeGreaterThan(seaLevel);
+      expect(w.hydrology.lake[i]).toBe(0);
+    }
+    const cities = w.settlements.filter((s) => s.rank === 'city');
+    for (let a = 0; a < cities.length; a++)
+      for (let b = a + 1; b < cities.length; b++)
+        expect(Math.hypot(cities[a].x - cities[b].x, cities[a].y - cities[b].y)).toBeGreaterThanOrEqual(30);
+    expect(new Set(w.settlements.map((s) => s.name)).size).toBe(w.settlements.length);
+  });
+});

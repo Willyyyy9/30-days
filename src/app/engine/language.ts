@@ -169,6 +169,11 @@ export class Namer {
     readonly lang: Language,
   ) {}
 
+  /** Marks names as taken (e.g. names already used by another namer). */
+  reserve(names: Iterable<string>): void {
+    for (const n of names) this.used.add(n);
+  }
+
   name(kind?: Morpheme): string {
     let n = '';
     for (let tries = 0; tries < 30; tries++) {

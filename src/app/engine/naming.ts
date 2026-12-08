@@ -3,7 +3,15 @@ import { Language, Namer, generateLanguage } from './language';
 import { Rng } from './rng';
 import { Heightmap } from './terrain';
 
-export type FeatureKind = 'landmass' | 'island' | 'peak' | 'river' | 'lake' | 'sea';
+export type FeatureKind =
+  | 'landmass'
+  | 'island'
+  | 'peak'
+  | 'river'
+  | 'lake'
+  | 'sea'
+  | 'city'
+  | 'town';
 
 export interface NamedFeature {
   kind: FeatureKind;

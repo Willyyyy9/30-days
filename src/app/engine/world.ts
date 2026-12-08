@@ -2,6 +2,7 @@ import { Rng } from './rng';
 import { Biomes, generateBiomes } from './biomes';
 import { Hydrology, generateHydrology } from './hydrology';
 import { Names, generateNames } from './naming';
+import { Settlement, generateSettlements } from './settlements';
 import { Climate, ClimateStats, climateStats, generateClimate } from './climate';
 import { Heightmap, TerrainStats, generateHeightmap, terrainStats } from './terrain';
 
@@ -18,6 +19,7 @@ export interface World {
   biomes: Biomes;
   hydrology: Hydrology;
   names: Names;
+  settlements: Settlement[];
 }
 
 /** Normalises user input into a canonical seed (case- and whitespace-insensitive). */
@@ -33,6 +35,15 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
   const climate = generateClimate(rng.fork('climate'), heightmap);
   const hydrology = generateHydrology(heightmap, climate);
   const names = generateNames(rng.fork('naming'), heightmap, hydrology);
+  const biomes = generateBiomes(heightmap, climate);
+  const settlements = generateSettlements(
+    rng.fork('settlements'),
+    heightmap,
+    climate,
+    biomes,
+    hydrology,
+    names,
+  );
   return {
     seed,
     name: names.worldName,
@@ -40,8 +51,9 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
     stats: terrainStats(heightmap),
     climate,
     climateStats: climateStats(heightmap, climate),
-    biomes: generateBiomes(heightmap, climate),
+    biomes,
     hydrology,
     names,
+    settlements,
   };
 }

@@ -249,3 +249,35 @@ showing elevation, temperature, rainfall, biome and the nearest named feature.
 **Next (Day 7)**: settlements: score habitability (fresh water, river mouths, coast, fertile
 biomes, flat ground, temperate climate), place cities/towns/villages with spacing, name
 them in the world's tongue, draw them on the map and list them in the gazetteer.
+
+## Day 7 — 2026-12-08
+
+**Done**
+- New `engine/settlements.ts`:
+  - **Habitability** per cell: biome fertility table × flatness × climatic comfort (peaks at
+    15 °C) × altitude penalty × water access (rivers scaled by discharge, coast, lake shores,
+    and a big bonus for river mouths).
+  - **Placement**: greedy best-site selection with seeded jitter. Up to 8 cities, 22 towns and
+    60 villages, each rank with its own minimum spacing (30 / 15 / 8 cells) and a minimum
+    quality cut-off for cities and towns.
+  - Each settlement gets a population, port / river flags, a site description (river mouth,
+    harbour, river crossing, inland) and a unique name in the world's tongue (`Namer.reserve`
+    avoids clashing with feature names).
+- Map: settlement markers (walled square for cities, the largest in red; ringed dot for towns;
+  dot for villages) in Atlas and Relief modes, with city/town names right of their markers
+  in the label pass (cities placed before peaks, towns after lakes).
+- Gazetteer gains "Cities & towns" (population, site, ★ for the largest city); facts gain
+  settlement counts and total population.
+- Tests: +1 spec (reproducible, on dry land, city spacing, unique names). 23/23 passing,
+  build green.
+
+**Decisions**
+- Biomes are now computed before settlements in `generateWorld` (same results, just
+  reordered). Settlements use their own RNG fork.
+- Villages stay unlabelled to keep the map legible.
+
+**Milestones**: none new.
+
+**Next (Day 8)**: roads and trade routes: A* over a terrain cost grid (slope, rivers to
+ford, biome difficulty), connecting cities and towns into a network with shared road
+segments, plus sea lanes between ports.

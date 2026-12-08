@@ -138,6 +138,26 @@
         </ul>
       </div>
     }
+    @if (towns().length) {
+      <div class="gz-group gz-wide">
+        <h2>Cities &amp; towns</h2>
+        <ul>
+          @for (t of towns(); track t.id) {
+            <li>
+              <span class="gz-name">
+                {{ t.name }}
+                @if (t.id === 0) {
+                  <span class="gz-cap" title="Largest city">★</span>
+                }
+              </span>
+              <span class="gz-kind">
+                {{ t.rank }}, {{ t.population | number: '1.0-0' }} · {{ t.site }}
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
     <div class="gz-group">
       <h2>Words of {{ world().names.language.name }}</h2>
       <ul class="lexicon">
@@ -171,6 +191,14 @@
       </dd>
     </div>
     <div><dt>River mouths</dt><dd>{{ riverMouths() }}</dd></div>
+    <div>
+      <dt>Settlements</dt>
+      <dd>
+        {{ settlementCounts().city }} cities · {{ settlementCounts().town }} towns ·
+        {{ settlementCounts().village }} villages
+      </dd>
+    </div>
+    <div><dt>Population</dt><dd>{{ settlementCounts().people | number: '1.0-0' }}</dd></div>
     <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
     @if (world().hydrology.longestCourse > 0) {
       <div>

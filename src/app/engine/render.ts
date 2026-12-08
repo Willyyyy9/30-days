@@ -4,6 +4,7 @@ import { Climate } from './climate';
 import { BIOMES, Biomes } from './biomes';
 import { Hydrology } from './hydrology';
 import { FeatureKind, NamedFeature } from './naming';
+import { Settlement } from './settlements';
 
 export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture';
 
@@ -232,6 +233,8 @@ const LABEL_STYLE: Record<FeatureKind, { size: number; italic: boolean; color: s
   peak: { size: 9.5, italic: false, color: '#3b2a1c', caps: false },
   river: { size: 9, italic: true, color: '#1f4766', caps: false },
   lake: { size: 9, italic: true, color: '#1f4766', caps: false },
+  city: { size: 10.5, italic: false, color: '#5a1d0c', caps: false },
+  town: { size: 8, italic: false, color: '#3b2a1c', caps: false },
 };
 
 /**
@@ -240,7 +243,7 @@ const LABEL_STYLE: Record<FeatureKind, { size: number; italic: boolean; color: s
  */
 export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature[], scale: number): void {
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  const order: FeatureKind[] = ['landmass', 'sea', 'peak', 'river', 'lake', 'island'];
+  const order: FeatureKind[] = ['landmass', 'sea', 'city', 'peak', 'river', 'lake', 'town', 'island'];
   ctx.save();
   // Peak markers are always drawn, even when their name doesn't fit.
   for (const f of features) {
@@ -264,22 +267,58 @@ export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature
       const text = st.caps ? f.name.toUpperCase().split('').join(' ') : f.name;
       const px = st.size * scale * (kind === 'landmass' ? Math.min(1.4, 0.8 + f.size / 20000) : 1);
       ctx.font = `${st.italic ? 'italic ' : ''}${kind === 'landmass' ? 700 : 600} ${px}px 'Cormorant Garamond', Georgia, serif`;
-      const x = f.x * scale;
-      // Peaks get a triangle marker with the name below.
-      const y = (kind === 'peak' ? f.y + 5 : f.y) * scale;
       const w = ctx.measureText(text).width;
+      // Peaks get their name below the marker; settlements to the right of theirs.
+      const settlement = kind === 'city' || kind === 'town';
+      const x = settlement ? f.x * scale + w / 2 + 4 * scale : f.x * scale;
+      const y = (kind === 'peak' ? f.y + 5 : f.y) * scale;
       const box = { x0: x - w / 2 - 4, y0: y - px / 2 - 2, x1: x + w / 2 + 4, y1: y + px / 2 + 2 };
       if (box.x0 < 0 || box.x1 > ctx.canvas.width || box.y0 < 0 || box.y1 > ctx.canvas.height) continue;
       if (placed.some((p) => p.x0 < box.x1 && p.x1 > box.x0 && p.y0 < box.y1 && p.y1 > box.y0)) continue;
       placed.push(box);
       if (kind !== 'sea') {
-        ctx.lineWidth = 2.5 * scale;
+        ctx.lineWidth = (settlement ? 2 : 2.5) * scale;
         ctx.strokeStyle = 'rgba(243, 234, 215, 0.75)';
         ctx.lineJoin = 'round';
         ctx.strokeText(text, x, y);
       }
       ctx.fillStyle = st.color;
       ctx.fillText(text, x, y);
+    }
+  }
+  ctx.restore();
+}
+
+/** Settlement markers: walled square for cities, ringed dot for towns, dot for villages. */
+export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Settlement[], scale: number): void {
+  ctx.save();
+  for (const s of [...settlements].reverse()) {
+    const x = s.x * scale;
+    const y = s.y * scale;
+    ctx.lineWidth = 0.6 * scale;
+    ctx.strokeStyle = '#2e2419';
+    if (s.rank === 'city') {
+      const r = 2.6 * scale;
+      ctx.fillStyle = '#f3ead7';
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+      ctx.fillStyle = s.id === 0 ? '#8c3b1f' : '#2e2419';
+      ctx.fillRect(x - r * 0.45, y - r * 0.45, r * 0.9, r * 0.9);
+    } else if (s.rank === 'town') {
+      ctx.fillStyle = '#f3ead7';
+      ctx.beginPath();
+      ctx.arc(x, y, 1.9 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#2e2419';
+      ctx.beginPath();
+      ctx.arc(x, y, 0.8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(46, 36, 25, 0.8)';
+      ctx.beginPath();
+      ctx.arc(x, y, 0.75 * scale, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   ctx.restore();

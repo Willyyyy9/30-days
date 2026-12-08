@@ -14,13 +14,14 @@ import { Title } from '@angular/platform-browser';
 import { generateWorld } from '../../engine/world';
 import { riverThreshold } from '../../engine/hydrology';
 import { CellInfo, clampPan, inspectCell } from '../../engine/inspect';
+import { settlementLabels } from '../../engine/settlements';
 
 /** Canvas pixels per map cell, so vector overlays stay crisp when zoomed in. */
 const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawLabels, drawRivers, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
+import { MapMode, drawLabels, drawRivers, drawSettlements, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -77,6 +78,17 @@ export class WorldPage {
     return groups
       .map((g) => ({ title: g.title, items: f.filter((x) => g.kinds.includes(x.kind)) }))
       .filter((g) => g.items.length);
+  });
+  protected readonly towns = computed(() =>
+    this.world().settlements.filter((s) => s.rank !== 'village'),
+  );
+  protected readonly settlementCounts = computed(() => {
+    const c = { city: 0, town: 0, village: 0, people: 0 };
+    for (const s of this.world().settlements) {
+      c[s.rank]++;
+      c.people += s.population;
+    }
+    return c;
   });
   protected readonly lexicon = computed(() =>
     Object.entries(this.world().names.language.lexicon).slice(0, 10),
@@ -249,7 +261,11 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
-      if (this.showLabels()) drawLabels(ctx, w.names.features, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief') drawSettlements(ctx, w.settlements, RENDER_SCALE);
+      if (this.showLabels()) {
+        const settled = mode === 'atlas' || mode === 'relief' ? settlementLabels(w.settlements) : [];
+        drawLabels(ctx, [...w.names.features, ...settled], RENDER_SCALE);
+      }
     });
   }
 }
