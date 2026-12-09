@@ -222,3 +222,4 @@ button.link {
 }
 .gz-cap { color: var(--accent); font-size: 0.85em; }
 @media (min-width: 900px) { .gz-group.gz-wide ul { columns: 2; column-gap: 2rem; } .gz-group.gz-wide { grid-column: span 2; } .gz-group.gz-wide li { break-inside: avoid; } }
+.probe-tag.road { color: var(--accent); }

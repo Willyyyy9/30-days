@@ -24,7 +24,7 @@ export interface Hydrology {
 }
 
 /** Binary min-heap keyed by float priority, storing cell indices. */
-class MinHeap {
+export class MinHeap {
   private idx: number[] = [];
   private key: number[] = [];
   get size(): number {

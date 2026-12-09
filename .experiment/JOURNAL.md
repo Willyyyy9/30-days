@@ -281,3 +281,34 @@ them in the world's tongue, draw them on the map and list them in the gazetteer.
 **Next (Day 8)**: roads and trade routes: A* over a terrain cost grid (slope, rivers to
 ford, biome difficulty), connecting cities and towns into a network with shared road
 segments, plus sea lanes between ports.
+
+## Day 8 — 2026-12-09
+
+**Done**
+- New `engine/roads.ts`:
+  - **Travel cost grid**: slope, altitude, biome difficulty (glacier, alpine rock, jungle,
+    desert…), a penalty for fording rivers; sea and lakes impassable.
+  - Generic **A\*** (8-connected, octile heuristic, binary heap now exported from hydrology).
+  - **Road network**: cities and towns in population order each link to the nearest already
+    connected place on the same landmass (a spanning tree), plus extra city-to-city links
+    under 85 cells for a web. Cells already on a road cost 0.35, so later routes merge into
+    shared trunk roads naturally.
+  - **Tracks** from villages to the nearest town/city within 45 cells.
+  - **Sea lanes**: each landmass's chief port links by A\* over water to the nearest port on
+    another landmass in the same sea.
+- Rendering (`drawRoads`): solid red-brown roads, dotted tracks, pale dashed sea lanes, under
+  the settlement markers in Atlas and Relief modes.
+- Inspector shows a "road" tag; facts show total road km and sea-lane km.
+- Tests: +2 specs (A\* straight path & wall avoidance; roads exist and stay on land). 25/25
+  passing, build green.
+
+**Decisions**
+- Load time per world rose to ~2–3 s on the main thread because of ~100 A\* searches. Accepted
+  for now; the Web Worker (Day 22) will move generation off the UI thread, and a progress
+  indicator should come with it. Consider moving the worker earlier if it starts to hurt.
+
+**Milestones**: none new.
+
+**Next (Day 9)**: peoples & cultures: seed a few cultures at major cities, spread them over
+land by travel cost, give each a dialect derived from the world language (sound shifts),
+and name settlements in their local culture's dialect.

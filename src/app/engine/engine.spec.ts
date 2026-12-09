@@ -234,3 +234,26 @@ describe('settlements', () => {
     expect(new Set(w.settlements.map((s) => s.name)).size).toBe(w.settlements.length);
   });
 });
+
+import { astar } from './roads';
+
+describe('roads', () => {
+  it('A* finds the straight path on a uniform grid and avoids walls', () => {
+    const p = astar(10, 10, 0, 9, () => 1, 1)!;
+    expect(p.length).toBe(10);
+    // Wall at x=5 except y=9.
+    const wall = (i: number): number => (i % 10 === 5 && Math.floor(i / 10) < 9 ? Infinity : 1);
+    const q = astar(10, 10, 0, 9, wall, 1)!;
+    expect(q).not.toBeNull();
+    expect(q.every((i) => wall(i) !== Infinity)).toBe(true);
+  });
+
+  it('connects settlements with routes that stay on land', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const roads = w.roads.routes.filter((r) => r.kind === 'road');
+    expect(roads.length).toBeGreaterThan(3);
+    expect(w.roads.roadLength).toBeGreaterThan(0);
+    const { data, seaLevel } = w.heightmap;
+    for (let i = 0; i < data.length; i++) if (w.roads.onRoad[i]) expect(data[i]).toBeGreaterThan(seaLevel);
+  });
+});

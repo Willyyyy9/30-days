@@ -60,6 +60,9 @@
           @if (p.info.river) {
             <span class="probe-tag">river</span>
           }
+          @if (p.info.road) {
+            <span class="probe-tag road">road</span>
+          }
           <dl>
             <dt>{{ p.info.elevation < 0 ? 'Depth' : 'Elevation' }}</dt>
             <dd>{{ (p.info.elevation < 0 ? -p.info.elevation : p.info.elevation) | number: '1.0-0' }} m</dd>
@@ -198,6 +201,16 @@
         {{ settlementCounts().village }} villages
       </dd>
     </div>
+    <div>
+      <dt>Roads</dt>
+      <dd>{{ world().roads.roadLength * kmPerCell | number: '1.0-0' }} km</dd>
+    </div>
+    @if (world().roads.seaLaneLength > 0) {
+      <div>
+        <dt>Sea lanes</dt>
+        <dd>{{ world().roads.seaLaneLength * kmPerCell | number: '1.0-0' }} km</dd>
+      </div>
+    }
     <div><dt>Population</dt><dd>{{ settlementCounts().people | number: '1.0-0' }}</dd></div>
     <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
     @if (world().hydrology.longestCourse > 0) {

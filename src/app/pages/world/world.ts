@@ -21,7 +21,7 @@ const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawLabels, drawRivers, drawSettlements, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
+import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -261,6 +261,7 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
+      if (mode === 'atlas' || mode === 'relief') drawRoads(ctx, w.roads, RENDER_SCALE);
       if (mode === 'atlas' || mode === 'relief') drawSettlements(ctx, w.settlements, RENDER_SCALE);
       if (this.showLabels()) {
         const settled = mode === 'atlas' || mode === 'relief' ? settlementLabels(w.settlements) : [];

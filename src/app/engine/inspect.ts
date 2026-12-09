@@ -17,6 +17,8 @@ export interface CellInfo {
   biome: string;
   /** True when a river runs through this cell. */
   river: boolean;
+  /** True when a road or track passes through this cell. */
+  road: boolean;
   nearest: { feature: NamedFeature; distance: number } | null;
 }
 
@@ -48,6 +50,7 @@ export function inspectCell(w: World, x: number, y: number, riverThreshold: numb
     moisture: sea ? 1 : w.climate.moisture[i],
     biome: sea ? BIOMES[0].name : lake ? 'Lake' : BIOMES[w.biomes.map[i]].name,
     river: !sea && !lake && w.hydrology.flow[i] >= riverThreshold,
+    road: w.roads.onRoad[i] === 1,
     nearest,
   };
 }

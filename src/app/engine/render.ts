@@ -5,6 +5,7 @@ import { BIOMES, Biomes } from './biomes';
 import { Hydrology } from './hydrology';
 import { FeatureKind, NamedFeature } from './naming';
 import { Settlement } from './settlements';
+import { Roads } from './roads';
 
 export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture';
 
@@ -319,6 +320,31 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
       ctx.beginPath();
       ctx.arc(x, y, 0.75 * scale, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** Roads as fine red-brown lines, tracks dotted, sea lanes as pale dashes. */
+export function drawRoads(ctx: CanvasRenderingContext2D, roads: Roads, scale: number): void {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const style = {
+    sea: { color: 'rgba(236, 228, 206, 0.75)', width: 0.55, dash: [2.2, 1.8] },
+    track: { color: 'rgba(110, 60, 35, 0.75)', width: 0.4, dash: [0.6, 1.2] },
+    road: { color: 'rgba(130, 45, 25, 0.95)', width: 0.65, dash: [] as number[] },
+  };
+  for (const kind of ['sea', 'track', 'road'] as const) {
+    const st = style[kind];
+    ctx.strokeStyle = st.color;
+    ctx.lineWidth = st.width * scale;
+    ctx.setLineDash(st.dash.map((d) => d * scale));
+    for (const r of roads.routes) {
+      if (r.kind !== kind) continue;
+      ctx.beginPath();
+      r.points.forEach(([x, y], k) => (k ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
+      ctx.stroke();
     }
   }
   ctx.restore();
