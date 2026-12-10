@@ -21,7 +21,7 @@ const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintTerrain } from '../../engine/render';
+import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -42,6 +42,7 @@ export class WorldPage {
     { id: 'relief', label: 'Relief' },
     { id: 'temperature', label: 'Temperature' },
     { id: 'moisture', label: 'Rainfall' },
+    { id: 'peoples', label: 'Peoples' },
   ];
   /** Rotation (deg) for the wind arrow, pointing the way the wind travels. */
   protected readonly windAngle = computed(() => {
@@ -90,6 +91,15 @@ export class WorldPage {
     }
     return c;
   });
+  protected cultureName(id: number): string {
+    return id >= 0 ? this.world().cultures.list[id].name : '';
+  }
+  protected sampleWords(lex: Record<string, string>): string {
+    return ['land', 'river', 'mountain', 'sea'].map((k) => `${lex[k]} “${k}”`).join(', ');
+  }
+  protected shiftLabels(c: { shifts: { label: string }[] }): string {
+    return c.shifts.map((s) => s.label).join('; ');
+  }
   protected readonly lexicon = computed(() =>
     Object.entries(this.world().names.language.lexicon).slice(0, 10),
   );
@@ -252,7 +262,8 @@ export class WorldPage {
       const lake = w.hydrology.lake;
       if (mode === 'atlas') paintBiomes(w.heightmap, w.biomes, img.data, lake);
       else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
-      else paintClimate(w.heightmap, w.climate, mode, img.data);
+      else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
+      else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
       bctx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -261,10 +272,10 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
-      if (mode === 'atlas' || mode === 'relief') drawRoads(ctx, w.roads, RENDER_SCALE);
-      if (mode === 'atlas' || mode === 'relief') drawSettlements(ctx, w.settlements, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples') drawRoads(ctx, w.roads, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples') drawSettlements(ctx, w.settlements, RENDER_SCALE);
       if (this.showLabels()) {
-        const settled = mode === 'atlas' || mode === 'relief' ? settlementLabels(w.settlements) : [];
+        const settled = mode === 'atlas' || mode === 'relief' || mode === 'peoples' ? settlementLabels(w.settlements) : [];
         drawLabels(ctx, [...w.names.features, ...settled], RENDER_SCALE);
       }
     });

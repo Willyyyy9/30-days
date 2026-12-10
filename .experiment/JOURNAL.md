@@ -312,3 +312,38 @@ segments, plus sea lanes between ports.
 **Next (Day 9)**: peoples & cultures: seed a few cultures at major cities, spread them over
 land by travel cost, give each a dialect derived from the world language (sound shifts),
 and name settlements in their local culture's dialect.
+
+## Day 9 — 2026-12-10
+
+**Done**
+- New `engine/cultures.ts`, **peoples & dialects**:
+  - 3–6 culture hearths at the largest cities, at least 70 cells apart.
+  - Cultures spread from their hearths by multi-source Dijkstra over the road travel-cost
+    grid, each with a seeded vigour, crossing seas at a steep cost so islands can be settled.
+    Very remote land stays unsettled.
+  - Each culture speaks a **dialect of the world tongue**: 2–4 regular sound changes drawn
+    from a pool of 20 (k → ch before e/i, intervocalic voicing, r → l, vowel shifts,
+    prothetic a-, final -a…) applied to the whole lexicon. Settlements are renamed in their
+    local dialect, so neighbouring towns share a "family" sound and distant ones diverge.
+  - A way of life from the hearth's setting (seafarers, herders, forest people, highland
+    folk, desert nomads, river farmers, farmers), plus land share, settlement count and
+    population per culture.
+- New **Peoples** map mode: culture colours over relief with dotted frontiers, roads and
+  settlements on top, and a "Peoples of …" panel with sample words and each dialect's sound
+  changes. The gazetteer lists each city or town's culture.
+- **Performance fix**: the first culture spread took 37 s on a small map. Storing distances in
+  Float32 rounded them up, so `nd < dist[j]` kept succeeding and re-pushing cells (145M heap
+  pushes). Fixed with Float64 distances plus a finalised-cell check. Applied the same Float64
+  fix to A\* in roads: whole-world generation is now ~1.3–1.5 s, down from ~2.5–3 s.
+- Tests: +2 specs (sound-shift application; hearths own their culture, reproducible, unique
+  settlement names). 27/27 passing in 1.5 s, build green.
+
+**Decisions**
+- Feature names (seas, rivers, peaks) stay in the old common tongue as "ancient" names;
+  only settlements take dialect names. That leaves a nice hook for history: renamings when
+  peoples conquer each other.
+
+**Milestones**: none new (M3 "Inhabited world" due Day 10).
+
+**Next (Day 10)**: nations: grow states from capitals (cultures as a strong bias), political
+map mode with borders and capitals, nation names and a government type each. Completes M3.

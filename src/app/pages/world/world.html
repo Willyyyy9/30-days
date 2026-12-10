@@ -127,6 +127,26 @@
     </section>
   }
 
+  @if (mode() === 'peoples') {
+    <section class="peoples" aria-label="Peoples">
+      <h2>Peoples of {{ world().name }}</h2>
+      <ul>
+        @for (c of world().cultures.list; track c.id) {
+          <li>
+            <i [style.background]="rgb(c.color)"></i>
+            <div>
+              <strong>The {{ c.name }}</strong>
+              <span class="p-way">{{ c.way }} · {{ c.share | percent: '1.0-0' }} of the land ·
+                {{ c.settlements }} settlements · {{ c.population | number: '1.0-0' }} people</span>
+              <span class="p-words">{{ sampleWords(c.lexicon) }}</span>
+              <span class="p-shift">sound changes: {{ shiftLabels(c) }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <section class="gazetteer" aria-label="Gazetteer">
     @for (g of gazetteer(); track g.title) {
       <div class="gz-group">
@@ -155,6 +175,9 @@
               </span>
               <span class="gz-kind">
                 {{ t.rank }}, {{ t.population | number: '1.0-0' }} · {{ t.site }}
+                @if (t.culture >= 0) {
+                  · {{ cultureName(t.culture) }}
+                }
               </span>
             </li>
           }

@@ -223,3 +223,14 @@ button.link {
 .gz-cap { color: var(--accent); font-size: 0.85em; }
 @media (min-width: 900px) { .gz-group.gz-wide ul { columns: 2; column-gap: 2rem; } .gz-group.gz-wide { grid-column: span 2; } .gz-group.gz-wide li { break-inside: avoid; } }
 .probe-tag.road { color: var(--accent); }
+
+/* Peoples */
+.peoples { margin-top: 1.25rem; }
+.peoples h2 { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--ink-soft); font-size: 1.2rem; margin: 0 0 0.5rem; }
+.peoples ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.9rem 2rem; }
+.peoples li { display: flex; gap: 0.75rem; align-items: flex-start; }
+.peoples i { width: 1.1rem; height: 1.1rem; margin-top: 0.3rem; border: 1px solid var(--ink-soft); flex: none; }
+.peoples strong { font-family: var(--serif); font-size: 1.25rem; display: block; }
+.peoples span { display: block; font-size: 0.85rem; color: var(--ink-soft); }
+.peoples .p-words { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink); }
+.peoples .p-shift { font-size: 0.75rem; }

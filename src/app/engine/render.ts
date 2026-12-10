@@ -6,8 +6,9 @@ import { Hydrology } from './hydrology';
 import { FeatureKind, NamedFeature } from './naming';
 import { Settlement } from './settlements';
 import { Roads } from './roads';
+import { Cultures } from './cultures';
 
-export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture';
+export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture' | 'peoples';
 
 type Stop = readonly [number, number, number, number];
 
@@ -348,4 +349,36 @@ export function drawRoads(ctx: CanvasRenderingContext2D, roads: Roads, scale: nu
     }
   }
   ctx.restore();
+}
+
+/** Peoples map: each culture's lands in its colour over relief, with dotted frontiers. */
+export function paintCultures(map: Heightmap, cultures: Cultures, out: Uint8ClampedArray, lake?: Uint8Array): void {
+  const { width, height, data, seaLevel } = map;
+  const cm = cultures.map;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const o = i * 4;
+      let rgb: [number, number, number];
+      if (data[i] <= seaLevel) {
+        const s = ramp(SEA, data[i] / seaLevel);
+        rgb = [s[0] * 0.8 + 40, s[1] * 0.8 + 40, s[2] * 0.8 + 40];
+      } else if (lake?.[i]) {
+        rgb = [LAKE[0], LAKE[1], LAKE[2]];
+      } else {
+        const c = cm[i] >= 0 ? cultures.list[cm[i]].color : ([200, 190, 170] as const);
+        const f = 1 + hillshade(map, x, y) * 0.8;
+        rgb = [(c[0] * 0.75 + 243 * 0.25) * f, (c[1] * 0.75 + 234 * 0.25) * f, (c[2] * 0.75 + 215 * 0.25) * f];
+        const frontier =
+          cm[i] >= 0 &&
+          ((x < width - 1 && cm[i + 1] >= 0 && cm[i + 1] !== cm[i]) ||
+            (y < height - 1 && cm[i + width] >= 0 && cm[i + width] !== cm[i]));
+        if (frontier && (x + y) % 3 !== 0) rgb = [60, 40, 30];
+      }
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
+      out[o + 3] = 255;
+    }
+  }
 }

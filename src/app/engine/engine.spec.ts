@@ -257,3 +257,24 @@ describe('roads', () => {
     for (let i = 0; i < data.length; i++) if (w.roads.onRoad[i]) expect(data[i]).toBeGreaterThan(seaLevel);
   });
 });
+
+import { applyShifts } from './cultures';
+
+describe('cultures', () => {
+  it('applies sound shifts in order', () => {
+    expect(applyShifts('kira', [{ from: /k(?=[ei])/g, to: 'ch', label: '' }])).toBe('chira');
+  });
+
+  it('assigns every hearth its own culture and stays reproducible', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const again = generateWorld('salt harbour', 240, 160);
+    expect(w.cultures.list.length).toBeGreaterThanOrEqual(1);
+    expect(w.cultures.list.map((c) => c.name)).toEqual(again.cultures.list.map((c) => c.name));
+    const { width } = w.heightmap;
+    for (const c of w.cultures.list) {
+      const h = w.settlements.find((s) => s.id === c.hearth)!;
+      expect(w.cultures.map[Math.floor(h.y) * width + Math.floor(h.x)]).toBe(c.id);
+    }
+    expect(new Set(w.settlements.map((s) => s.name)).size).toBe(w.settlements.length);
+  });
+});

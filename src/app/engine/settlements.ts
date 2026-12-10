@@ -20,6 +20,8 @@ export interface Settlement {
   onRiver: boolean;
   /** Short human reason for the site, e.g. "river mouth". */
   site: string;
+  /** Culture id (-1 when outside any culture), set by the cultures pass. */
+  culture: number;
 }
 
 /** How hospitable each biome is to farming and settlement (0..1). */
@@ -150,6 +152,7 @@ export function generateSettlements(
         population,
         port,
         onRiver,
+        culture: -1,
         site: port && onRiver ? 'river mouth' : port ? 'harbour' : onRiver ? 'river crossing' : 'inland',
       });
       placed++;

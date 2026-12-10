@@ -4,6 +4,7 @@ import { Hydrology, generateHydrology } from './hydrology';
 import { Names, generateNames } from './naming';
 import { Settlement, generateSettlements } from './settlements';
 import { Roads, generateRoads } from './roads';
+import { Cultures, generateCultures } from './cultures';
 import { Climate, ClimateStats, climateStats, generateClimate } from './climate';
 import { Heightmap, TerrainStats, generateHeightmap, terrainStats } from './terrain';
 
@@ -22,6 +23,7 @@ export interface World {
   names: Names;
   settlements: Settlement[];
   roads: Roads;
+  cultures: Cultures;
 }
 
 /** Normalises user input into a canonical seed (case- and whitespace-insensitive). */
@@ -46,6 +48,14 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
     hydrology,
     names,
   );
+  const cultures = generateCultures(
+    rng.fork('cultures'),
+    heightmap,
+    biomes,
+    hydrology,
+    settlements,
+    names.language,
+  );
   return {
     seed,
     name: names.worldName,
@@ -58,5 +68,6 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
     names,
     settlements,
     roads: generateRoads(heightmap, biomes, hydrology, settlements),
+    cultures,
   };
 }

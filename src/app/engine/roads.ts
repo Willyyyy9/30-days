@@ -72,7 +72,7 @@ export function astar(
   minCost: number,
 ): number[] | null {
   const n = width * height;
-  const g = new Float32Array(n).fill(Infinity);
+  const g = new Float64Array(n).fill(Infinity);
   const came = new Int32Array(n).fill(-1);
   const closed = new Uint8Array(n);
   const bx = b % width;
