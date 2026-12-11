@@ -24,7 +24,7 @@
     </label>
   </div>
 
-  <figure class="map-frame">
+  <figure class="map-frame" [class.light-sea]="mode() === 'political'">
     <div
       #viewport
       class="map-viewport"
@@ -73,6 +73,9 @@
               <dd>{{ p.info.moisture | percent: '1.0-0' }}</dd>
             }
           </dl>
+          @if (p.info.realm) {
+            <p class="probe-realm">{{ p.info.realm }}</p>
+          }
           @if (p.info.nearest; as n) {
             <p class="probe-near">
               @if (n.distance < 4) {
@@ -121,6 +124,29 @@
             <i [style.background]="rgb(b.biome.color)"></i>
             <span class="b-name">{{ b.biome.name }}</span>
             <span class="b-share">{{ b.share | percent: '1.0-0' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (mode() === 'political') {
+    <section class="peoples realms" aria-label="Realms">
+      <h2>Realms of {{ world().name }}</h2>
+      <ul>
+        @for (r of realms(); track r.id) {
+          <li>
+            <i [style.background]="rgb(r.color)"></i>
+            <div>
+              <strong>{{ r.fullName }}</strong>
+              <span class="p-way">
+                capital {{ settlementName(r.capital) }} · {{ area(r.area) | number: '1.0-0' }} km² ·
+                {{ r.population | number: '1.0-0' }} people
+              </span>
+              @if (r.culture >= 0) {
+                <span class="p-shift">ruled by the {{ cultureName(r.culture) }}</span>
+              }
+            </div>
           </li>
         }
       </ul>
@@ -234,6 +260,7 @@
         <dd>{{ world().roads.seaLaneLength * kmPerCell | number: '1.0-0' }} km</dd>
       </div>
     }
+    <div><dt>Realms</dt><dd>{{ realms().length }}</dd></div>
     <div><dt>Population</dt><dd>{{ settlementCounts().people | number: '1.0-0' }}</dd></div>
     <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
     @if (world().hydrology.longestCourse > 0) {

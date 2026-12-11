@@ -278,3 +278,25 @@ describe('cultures', () => {
     expect(new Set(w.settlements.map((s) => s.name)).size).toBe(w.settlements.length);
   });
 });
+
+import { nationColor } from './nations';
+
+describe('nations', () => {
+  it('gives each capital its own realm containing it', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const { width } = w.heightmap;
+    expect(w.nations.list.length).toBeGreaterThan(1);
+    for (const r of w.nations.list) {
+      const cap = w.settlements.find((s) => s.id === r.capital)!;
+      expect(cap.capital).toBe(true);
+      expect(w.nations.map[Math.floor(cap.y) * width + Math.floor(cap.x)]).toBe(r.id);
+      expect(r.fullName).toContain(r.government);
+    }
+    const { data, seaLevel } = w.heightmap;
+    for (let i = 0; i < data.length; i++) if (data[i] <= seaLevel) expect(w.nations.map[i]).toBe(-1);
+  });
+
+  it('produces valid colours', () => {
+    for (let i = 0; i < 20; i++) for (const v of nationColor(i)) expect(v >= 0 && v <= 255).toBe(true);
+  });
+});

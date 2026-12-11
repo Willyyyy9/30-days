@@ -11,7 +11,8 @@ export type FeatureKind =
   | 'lake'
   | 'sea'
   | 'city'
-  | 'town';
+  | 'town'
+  | 'nation';
 
 export interface NamedFeature {
   kind: FeatureKind;

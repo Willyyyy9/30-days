@@ -347,3 +347,39 @@ and name settlements in their local culture's dialect.
 
 **Next (Day 10)**: nations: grow states from capitals (cultures as a strong bias), political
 map mode with borders and capitals, nation names and a government type each. Completes M3.
+
+## Day 10 — 2026-12-11
+
+**Done**
+- New `engine/nations.ts`, **realms**:
+  - Capitals are every city, plus the chief town of any landmass without a city (island
+    realms).
+  - Territory grows from capitals by weighted multi-source Dijkstra: travel cost ÷ capital
+    strength (√population × seeded might), seas cost 28 per cell, and lands of another
+    people cost ×2.4, so borders settle on mountains, straits and cultural frontiers. A reach
+    limit leaves remote land unclaimed.
+  - Each realm gets a name and adjective built from its capital in the ruling people's
+    dialect, and a government chosen by its people's way of life and size (Empire / High
+    Kingdom for realms over 30% of the land; Khanate and Horde for herders, Thalassocracy and
+    Free Port for seafarers, Clanholds for highlanders, League, Confederacy, Theocracy,
+    Republic, Principality, Duchy, Kingdom…). Styled "Kingdom of X" or "The Xian Republic".
+  - Settlements record their realm and whether they are its capital; capitals get the red
+    marker.
+- New **Realms** map mode: flat political colours (golden-ratio hues), dotted red borders,
+  inked coasts, pale sea, realm names in large italic capitals at each territory's centre,
+  roads, settlements and water labels on top. "Realms of …" panel with capital, area,
+  population and ruling people. The inspector shows the realm under the cursor; facts
+  show the realm count. Corner overlays switch to dark ink over the pale political sea.
+- Tests: +2 specs (each capital inside its own realm, government in the full name, no realm
+  at sea; colour validity). 29/29 passing, build green.
+
+**Decisions**
+- Realms are seeded from all cities rather than a random subset: 8–12 states per world reads
+  well on the map and gives the history engine plenty of actors.
+
+**Milestones**: ✅ M3 Inhabited world reached (settlements, roads, peoples with dialects,
+realms with borders and capitals).
+
+**Next (Day 11)**: map label quality: curved labels along rivers, realm names fitted to
+their territory, smarter collision handling (try several positions before dropping a
+label), an antique cartouche with the world's name and a compass rose.

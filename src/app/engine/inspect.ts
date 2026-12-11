@@ -19,6 +19,8 @@ export interface CellInfo {
   river: boolean;
   /** True when a road or track passes through this cell. */
   road: boolean;
+  /** Realm that rules this cell, if any. */
+  realm: string | null;
   nearest: { feature: NamedFeature; distance: number } | null;
 }
 
@@ -51,6 +53,7 @@ export function inspectCell(w: World, x: number, y: number, riverThreshold: numb
     biome: sea ? BIOMES[0].name : lake ? 'Lake' : BIOMES[w.biomes.map[i]].name,
     river: !sea && !lake && w.hydrology.flow[i] >= riverThreshold,
     road: w.roads.onRoad[i] === 1,
+    realm: w.nations.map[i] >= 0 ? w.nations.list[w.nations.map[i]].fullName : null,
     nearest,
   };
 }

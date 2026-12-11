@@ -234,3 +234,6 @@ button.link {
 .peoples span { display: block; font-size: 0.85rem; color: var(--ink-soft); }
 .peoples .p-words { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink); }
 .peoples .p-shift { font-size: 0.75rem; }
+.probe-realm { margin: 0.35rem 0 0; font-family: var(--serif); font-style: italic; color: var(--accent); }
+.map-frame.light-sea .lat, .map-frame.light-sea .wind { color: var(--ink); text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7); }
+.map-frame.light-sea .wind svg { filter: none; }

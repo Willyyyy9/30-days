@@ -21,7 +21,7 @@ const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintTerrain } from '../../engine/render';
+import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -43,6 +43,7 @@ export class WorldPage {
     { id: 'temperature', label: 'Temperature' },
     { id: 'moisture', label: 'Rainfall' },
     { id: 'peoples', label: 'Peoples' },
+    { id: 'political', label: 'Realms' },
   ];
   /** Rotation (deg) for the wind arrow, pointing the way the wind travels. */
   protected readonly windAngle = computed(() => {
@@ -91,6 +92,15 @@ export class WorldPage {
     }
     return c;
   });
+  protected readonly realms = computed(() =>
+    [...this.world().nations.list].filter((r) => r.area > 0).sort((a, b) => b.area - a.area),
+  );
+  protected settlementName(id: number): string {
+    return this.world().settlements.find((s) => s.id === id)?.name ?? '';
+  }
+  protected area(cells: number): number {
+    return cells * KM_PER_CELL * KM_PER_CELL;
+  }
   protected cultureName(id: number): string {
     return id >= 0 ? this.world().cultures.list[id].name : '';
   }
@@ -262,6 +272,7 @@ export class WorldPage {
       const lake = w.hydrology.lake;
       if (mode === 'atlas') paintBiomes(w.heightmap, w.biomes, img.data, lake);
       else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
+      else if (mode === 'political') paintNations(w.heightmap, w.nations, img.data, lake);
       else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
       else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
       bctx.putImageData(img, 0, 0);
@@ -272,11 +283,23 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples') drawRoads(ctx, w.roads, RENDER_SCALE);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples') drawSettlements(ctx, w.settlements, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawRoads(ctx, w.roads, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawSettlements(ctx, w.settlements, RENDER_SCALE);
       if (this.showLabels()) {
-        const settled = mode === 'atlas' || mode === 'relief' || mode === 'peoples' ? settlementLabels(w.settlements) : [];
-        drawLabels(ctx, [...w.names.features, ...settled], RENDER_SCALE);
+        const political = mode === 'political';
+        const settled =
+          mode === 'atlas' || mode === 'relief' || mode === 'peoples' || political
+            ? settlementLabels(w.settlements)
+            : [];
+        const realms = political
+          ? w.nations.list
+              .filter((r) => r.area > 60)
+              .map((r) => ({ kind: 'nation' as const, name: r.name, x: r.x, y: r.y, size: r.area }))
+          : [];
+        const natural = political
+          ? w.names.features.filter((f) => f.kind !== 'landmass' && f.kind !== 'island')
+          : w.names.features;
+        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE);
       }
     });
   }

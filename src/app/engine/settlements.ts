@@ -22,6 +22,10 @@ export interface Settlement {
   site: string;
   /** Culture id (-1 when outside any culture), set by the cultures pass. */
   culture: number;
+  /** Nation id (-1 when unclaimed), set by the nations pass. */
+  nation: number;
+  /** True for a realm's capital. */
+  capital: boolean;
 }
 
 /** How hospitable each biome is to farming and settlement (0..1). */
@@ -153,6 +157,8 @@ export function generateSettlements(
         port,
         onRiver,
         culture: -1,
+        nation: -1,
+        capital: false,
         site: port && onRiver ? 'river mouth' : port ? 'harbour' : onRiver ? 'river crossing' : 'inland',
       });
       placed++;

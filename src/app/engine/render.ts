@@ -7,8 +7,9 @@ import { FeatureKind, NamedFeature } from './naming';
 import { Settlement } from './settlements';
 import { Roads } from './roads';
 import { Cultures } from './cultures';
+import { Nations } from './nations';
 
-export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture' | 'peoples';
+export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture' | 'peoples' | 'political';
 
 type Stop = readonly [number, number, number, number];
 
@@ -237,6 +238,7 @@ const LABEL_STYLE: Record<FeatureKind, { size: number; italic: boolean; color: s
   lake: { size: 9, italic: true, color: '#1f4766', caps: false },
   city: { size: 10.5, italic: false, color: '#5a1d0c', caps: false },
   town: { size: 8, italic: false, color: '#3b2a1c', caps: false },
+  nation: { size: 11, italic: true, color: 'rgba(70, 30, 20, 0.85)', caps: true },
 };
 
 /**
@@ -245,7 +247,7 @@ const LABEL_STYLE: Record<FeatureKind, { size: number; italic: boolean; color: s
  */
 export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature[], scale: number): void {
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  const order: FeatureKind[] = ['landmass', 'sea', 'city', 'peak', 'river', 'lake', 'town', 'island'];
+  const order: FeatureKind[] = ['nation', 'landmass', 'sea', 'city', 'peak', 'river', 'lake', 'town', 'island'];
   ctx.save();
   // Peak markers are always drawn, even when their name doesn't fit.
   for (const f of features) {
@@ -267,7 +269,7 @@ export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature
     const st = LABEL_STYLE[kind];
     for (const f of features.filter((g) => g.kind === kind)) {
       const text = st.caps ? f.name.toUpperCase().split('').join(' ') : f.name;
-      const px = st.size * scale * (kind === 'landmass' ? Math.min(1.4, 0.8 + f.size / 20000) : 1);
+      const px = st.size * scale * (kind === 'nation' ? Math.min(1.5, 0.75 + f.size / 9000) : kind === 'landmass' ? Math.min(1.4, 0.8 + f.size / 20000) : 1);
       ctx.font = `${st.italic ? 'italic ' : ''}${kind === 'landmass' ? 700 : 600} ${px}px 'Cormorant Garamond', Georgia, serif`;
       const w = ctx.measureText(text).width;
       // Peaks get their name below the marker; settlements to the right of theirs.
@@ -304,7 +306,7 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
       ctx.fillStyle = '#f3ead7';
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.strokeRect(x - r, y - r, r * 2, r * 2);
-      ctx.fillStyle = s.id === 0 ? '#8c3b1f' : '#2e2419';
+      ctx.fillStyle = s.capital ? '#8c3b1f' : '#2e2419';
       ctx.fillRect(x - r * 0.45, y - r * 0.45, r * 0.9, r * 0.9);
     } else if (s.rank === 'town') {
       ctx.fillStyle = '#f3ead7';
@@ -374,6 +376,44 @@ export function paintCultures(map: Heightmap, cultures: Cultures, out: Uint8Clam
           ((x < width - 1 && cm[i + 1] >= 0 && cm[i + 1] !== cm[i]) ||
             (y < height - 1 && cm[i + width] >= 0 && cm[i + width] !== cm[i]));
         if (frontier && (x + y) % 3 !== 0) rgb = [60, 40, 30];
+      }
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
+      out[o + 3] = 255;
+    }
+  }
+}
+
+/** Political map: flat realm colours, a thick dashed border between realms, inked coast. */
+export function paintNations(map: Heightmap, nations: Nations, out: Uint8ClampedArray, lake?: Uint8Array): void {
+  const { width, height, data, seaLevel } = map;
+  const nm = nations.map;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const o = i * 4;
+      let rgb: [number, number, number];
+      if (data[i] <= seaLevel) {
+        const d = data[i] / seaLevel;
+        rgb = [190 + d * 20, 206 + d * 14, 210 + d * 8];
+      } else if (lake?.[i]) {
+        rgb = [170, 196, 210];
+      } else {
+        const c = nm[i] >= 0 ? nations.list[nm[i]].color : ([226, 218, 198] as const);
+        const f = 1 + hillshade(map, x, y) * 0.35;
+        rgb = [c[0] * f, c[1] * f, c[2] * f];
+        let border = false;
+        for (const j of [x < width - 1 ? i + 1 : -1, y < height - 1 ? i + width : -1, x > 0 ? i - 1 : -1, y > 0 ? i - width : -1]) {
+          if (j >= 0 && data[j] > seaLevel && !lake?.[j] && nm[j] !== nm[i]) border = true;
+        }
+        if (border && (x + y) % 4 !== 0) rgb = [120, 40, 30];
+        const coast =
+          (x > 0 && data[i - 1] <= seaLevel) ||
+          (x < width - 1 && data[i + 1] <= seaLevel) ||
+          (y > 0 && data[i - width] <= seaLevel) ||
+          (y < height - 1 && data[i + width] <= seaLevel);
+        if (coast) rgb = [70, 60, 50];
       }
       out[o] = rgb[0];
       out[o + 1] = rgb[1];
