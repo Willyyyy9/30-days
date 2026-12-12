@@ -383,3 +383,38 @@ realms with borders and capitals).
 **Next (Day 11)**: map label quality: curved labels along rivers, realm names fitted to
 their territory, smarter collision handling (try several positions before dropping a
 label), an antique cartouche with the world's name and a compass rose.
+
+## Day 11 — 2026-12-12
+
+**Done**
+- New `engine/labels.ts` replacing the old one-pass label drawer:
+  - **Candidate placement**: settlements try right, left, above, below their marker; peaks
+    below, right, left, above; area labels try their anchor and four nudges. A label is
+    dropped only if every candidate collides or leaves the canvas.
+  - **Reserved boxes**: settlement and peak markers, the cartouche and the compass rose are
+    never covered by text.
+  - **Curved river names**: rivers now carry their course (`NamedFeature.path`); names are
+    laid letter by letter along it (read left to right, offset off the water line), trying
+    five stretches of the river and rejecting hairpins, upside-down runs and collisions.
+  - Letter-spaced capitals via `ctx.letterSpacing` for continents, seas and realms.
+- **Cartouche**: double-ruled parchment frame with corner studs, the world's name, "being a
+  true map of the lands of the … tongue", and a chequered scale bar with a round distance.
+- **Compass rose**: eight-point star with a red north point.
+- Both go in the two most seaward of the bottom-left, bottom-right and top-left corners
+  (top-right is kept for the wind arrow), and appear on every map mode except the climate
+  ones.
+- Tests unchanged (29/29); build green; checked two seeds visually.
+
+**Decisions**
+- Labels and decorations are drawn on the canvas, not as HTML, so the planned PNG export
+  (Day 23) captures the finished map.
+- Realm names are still placed at their territory centre rather than fitted to its shape.
+  That is enough for now; revisit during polish (Day 29) if needed.
+- Large continent labels sometimes lose out to crowded city labels; a placement pass that
+  tries smaller sizes is a polish item.
+
+**Milestones**: none new.
+
+**Next (Day 12)**: history engine I: a year-by-year simulation scaffold. A world calendar,
+realm state (population, wealth, army, stability, relations), an event queue and a
+deterministic yearly tick, with founding events recorded as the start of a chronicle.

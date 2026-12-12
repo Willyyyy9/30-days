@@ -3,7 +3,6 @@ import { Climate } from './climate';
 
 import { BIOMES, Biomes } from './biomes';
 import { Hydrology } from './hydrology';
-import { FeatureKind, NamedFeature } from './naming';
 import { Settlement } from './settlements';
 import { Roads } from './roads';
 import { Cultures } from './cultures';
@@ -224,70 +223,6 @@ export function drawRivers(
       ctx.moveTo(p[i - 1][0] * scale, p[i - 1][1] * scale);
       ctx.lineTo(p[i][0] * scale, p[i][1] * scale);
       ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-const LABEL_STYLE: Record<FeatureKind, { size: number; italic: boolean; color: string; caps: boolean }> = {
-  sea: { size: 15, italic: true, color: 'rgba(225, 236, 240, 0.85)', caps: true },
-  landmass: { size: 14, italic: false, color: '#2e2419', caps: true },
-  island: { size: 10, italic: false, color: '#2e2419', caps: false },
-  peak: { size: 9.5, italic: false, color: '#3b2a1c', caps: false },
-  river: { size: 9, italic: true, color: '#1f4766', caps: false },
-  lake: { size: 9, italic: true, color: '#1f4766', caps: false },
-  city: { size: 10.5, italic: false, color: '#5a1d0c', caps: false },
-  town: { size: 8, italic: false, color: '#3b2a1c', caps: false },
-  nation: { size: 11, italic: true, color: 'rgba(70, 30, 20, 0.85)', caps: true },
-};
-
-/**
- * Simple engraved-style labels. Draw order is by importance and a label that would
- * overlap one already placed is skipped (proper placement arrives with M3 labels).
- */
-export function drawLabels(ctx: CanvasRenderingContext2D, features: NamedFeature[], scale: number): void {
-  const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  const order: FeatureKind[] = ['nation', 'landmass', 'sea', 'city', 'peak', 'river', 'lake', 'town', 'island'];
-  ctx.save();
-  // Peak markers are always drawn, even when their name doesn't fit.
-  for (const f of features) {
-    if (f.kind !== 'peak') continue;
-    const mx = f.x * scale;
-    const my = f.y * scale;
-    const s = 3.2 * scale;
-    ctx.fillStyle = '#3b2a1c';
-    ctx.beginPath();
-    ctx.moveTo(mx, my - s);
-    ctx.lineTo(mx + s, my + s * 0.7);
-    ctx.lineTo(mx - s, my + s * 0.7);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const kind of order) {
-    const st = LABEL_STYLE[kind];
-    for (const f of features.filter((g) => g.kind === kind)) {
-      const text = st.caps ? f.name.toUpperCase().split('').join(' ') : f.name;
-      const px = st.size * scale * (kind === 'nation' ? Math.min(1.5, 0.75 + f.size / 9000) : kind === 'landmass' ? Math.min(1.4, 0.8 + f.size / 20000) : 1);
-      ctx.font = `${st.italic ? 'italic ' : ''}${kind === 'landmass' ? 700 : 600} ${px}px 'Cormorant Garamond', Georgia, serif`;
-      const w = ctx.measureText(text).width;
-      // Peaks get their name below the marker; settlements to the right of theirs.
-      const settlement = kind === 'city' || kind === 'town';
-      const x = settlement ? f.x * scale + w / 2 + 4 * scale : f.x * scale;
-      const y = (kind === 'peak' ? f.y + 5 : f.y) * scale;
-      const box = { x0: x - w / 2 - 4, y0: y - px / 2 - 2, x1: x + w / 2 + 4, y1: y + px / 2 + 2 };
-      if (box.x0 < 0 || box.x1 > ctx.canvas.width || box.y0 < 0 || box.y1 > ctx.canvas.height) continue;
-      if (placed.some((p) => p.x0 < box.x1 && p.x1 > box.x0 && p.y0 < box.y1 && p.y1 > box.y0)) continue;
-      placed.push(box);
-      if (kind !== 'sea') {
-        ctx.lineWidth = (settlement ? 2 : 2.5) * scale;
-        ctx.strokeStyle = 'rgba(243, 234, 215, 0.75)';
-        ctx.lineJoin = 'round';
-        ctx.strokeText(text, x, y);
-      }
-      ctx.fillStyle = st.color;
-      ctx.fillText(text, x, y);
     }
   }
   ctx.restore();

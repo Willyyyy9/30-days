@@ -22,6 +22,8 @@ export interface NamedFeature {
   y: number;
   /** Kind-specific magnitude: cells for areas, discharge for rivers, elevation for peaks. */
   size: number;
+  /** For rivers: the course (map cells, source → mouth) to curve the label along. */
+  path?: [number, number][];
 }
 
 export interface Names {
@@ -98,6 +100,7 @@ export function generateNames(rng: Rng, map: Heightmap, hydro: Hydrology): Names
       x: mid[0],
       y: mid[1],
       size: r.flow[r.flow.length - 1],
+      path: r.points,
     });
   }
 

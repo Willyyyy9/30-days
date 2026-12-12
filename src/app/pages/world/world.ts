@@ -15,13 +15,14 @@ import { generateWorld } from '../../engine/world';
 import { riverThreshold } from '../../engine/hydrology';
 import { CellInfo, clampPan, inspectCell } from '../../engine/inspect';
 import { settlementLabels } from '../../engine/settlements';
+import { Box, decorationCorners, drawCartouche, drawCompass, drawLabels, markerBoxes } from '../../engine/labels';
 
 /** Canvas pixels per map cell, so vector overlays stay crisp when zoomed in. */
 const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
-import { MapMode, drawLabels, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
+import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
@@ -299,7 +300,23 @@ export class WorldPage {
         const natural = political
           ? w.names.features.filter((f) => f.kind !== 'landmass' && f.kind !== 'island')
           : w.names.features;
-        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE);
+        const reserved: Box[] = [];
+        if (mode !== 'temperature' && mode !== 'moisture') {
+          const corners = decorationCorners(w.heightmap);
+          reserved.push(
+            drawCartouche(
+              ctx,
+              corners.cartouche,
+              w.name,
+              `being a true map of the lands of the ${w.names.language.name} tongue`,
+              KM_PER_CELL / RENDER_SCALE,
+              RENDER_SCALE,
+            ),
+            drawCompass(ctx, corners.compass, RENDER_SCALE),
+          );
+        }
+        const markers = settled.length ? markerBoxes(w.settlements, w.names.features, RENDER_SCALE) : markerBoxes([], w.names.features, RENDER_SCALE);
+        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE, [...reserved, ...markers]);
       }
     });
   }
