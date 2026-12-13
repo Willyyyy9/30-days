@@ -300,3 +300,23 @@ describe('nations', () => {
     for (let i = 0; i < 20; i++) for (const v of nationColor(i)) expect(v >= 0 && v <= 255).toBe(true);
   });
 });
+
+import { HISTORY_YEARS } from './history';
+
+describe('history', () => {
+  it('simulates a reproducible, ordered chronicle with founding events', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const again = generateWorld('salt harbour', 240, 160);
+    const h = w.history;
+    expect(h.events.map((e) => e.text)).toEqual(again.history.events.map((e) => e.text));
+    expect(h.events.filter((e) => e.kind === 'founding').length).toBe(w.nations.list.length);
+    for (let i = 1; i < h.events.length; i++) expect(h.events[i].year).toBeGreaterThanOrEqual(h.events[i - 1].year);
+    expect(h.events.every((e) => e.year >= 0 && e.year <= HISTORY_YEARS)).toBe(true);
+    expect(h.snapshots[0].length).toBe(HISTORY_YEARS / 10 + 1);
+    for (const r of h.realms) {
+      expect(r.rulers.length).toBeGreaterThan(1);
+      expect(r.stability).toBeGreaterThanOrEqual(0);
+      expect(r.stability).toBeLessThanOrEqual(1);
+    }
+  });
+});

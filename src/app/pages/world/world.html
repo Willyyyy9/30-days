@@ -146,6 +146,7 @@
               @if (r.culture >= 0) {
                 <span class="p-shift">ruled by the {{ cultureName(r.culture) }}</span>
               }
+              <span class="p-shift">reigning: {{ currentRuler(r.id) }}</span>
             </div>
           </li>
         }
@@ -218,6 +219,27 @@
         }
       </ul>
     </div>
+  </section>
+
+  <section class="chronicle" aria-label="Chronicle">
+    <h2>A chronicle of {{ world().name }}</h2>
+    <p class="era">
+      {{ world().history.years }} years of {{ world().history.era }} ·
+      {{ world().history.events.length }} recorded events
+    </p>
+    @for (c of chronicle(); track c.label; let first = $first) {
+      <details [open]="first">
+        <summary>{{ c.label }} <span>({{ c.events.length }})</span></summary>
+        <ol>
+          @for (e of c.events; track $index) {
+            <li [class]="'ev ev-' + e.kind">
+              <span class="ev-year">{{ e.year }}</span>
+              <span class="ev-text">{{ e.text }}.</span>
+            </li>
+          }
+        </ol>
+      </details>
+    }
   </section>
 
   <dl class="facts">

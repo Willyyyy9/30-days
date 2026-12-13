@@ -96,6 +96,21 @@ export class WorldPage {
   protected readonly realms = computed(() =>
     [...this.world().nations.list].filter((r) => r.area > 0).sort((a, b) => b.area - a.area),
   );
+  protected readonly chronicle = computed(() => {
+    const h = this.world().history;
+    const centuries: { label: string; events: typeof h.events }[] = [];
+    for (const e of h.events) {
+      const c = e.year === 0 ? 0 : Math.floor((e.year - 1) / 100);
+      const label = c === 0 ? 'The founding century' : `The ${ordinal(c + 1)} century`;
+      if (!centuries.length || centuries[centuries.length - 1].label !== label) centuries.push({ label, events: [] });
+      centuries[centuries.length - 1].events.push(e);
+    }
+    return centuries;
+  });
+  protected currentRuler(realm: number): string {
+    const r = this.world().history.realms[realm]?.rulers.at(-1);
+    return r ? `${r.name} ${r.epithet}` : '';
+  }
   protected settlementName(id: number): string {
     return this.world().settlements.find((s) => s.id === id)?.name ?? '';
   }
@@ -320,4 +335,9 @@ export class WorldPage {
       }
     });
   }
+}
+
+function ordinal(n: number): string {
+  const words = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  return words[n] ?? `${n}th`;
 }

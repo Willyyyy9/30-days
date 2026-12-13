@@ -418,3 +418,42 @@ label), an antique cartouche with the world's name and a compass rose.
 **Next (Day 12)**: history engine I: a year-by-year simulation scaffold. A world calendar,
 realm state (population, wealth, army, stability, relations), an event queue and a
 deterministic yearly tick, with founding events recorded as the start of a chronicle.
+
+## Day 12 — 2026-12-13
+
+**Done**
+- New `engine/history.ts`, the **history engine scaffold**:
+  - A 300-year simulation in a named calendar era ("the Myzhezheand Reckoning", after the
+    largest realm).
+  - Per-realm state: population (towns × 3 for the countryside), wealth (ports and
+    settlements), army, stability, and a list of rulers.
+  - **Neighbour graph**: realms that share a land border or are joined by a sea lane.
+    Starting relations are warmer between realms of the same people.
+  - An **event queue** (year-keyed, stable order) so systems can schedule consequences in
+    later years. Rulers use it now: each crowning schedules the next succession; disputed
+    successions (likelier when unstable) cost stability.
+  - Rulers get dialect names (world-tongue roots through the ruling people's sound
+    changes) and epithets ("the Unready", "Twice-Crowned"…).
+  - Yearly tick: growth tied to stability, wealth drift, army tracking population,
+    mean-reverting stability with noise; golden ages and unrest with cooldowns; relations
+    drift between neighbours, with treaty / rivalry events and hysteresis (first version
+    logged the same treaty three times in eight years).
+  - Snapshots of each realm every 10 years for the timeline and charts to come.
+- `generateWorld` now builds the world and then runs `simulateHistory` on it.
+- **Chronicle** section on the world page: era line, events grouped by century in
+  collapsible sections, colour-coded by kind. The realms panel shows each realm's
+  reigning ruler.
+- Tests: +1 spec (reproducible, ordered, one founding per realm, snapshot count, multiple
+  rulers, stability bounds). 30/30 passing, build green.
+
+**Decisions**
+- Event text is plain factual lines for now; Day 16's chronicle writer will turn events into
+  varied prose. Events keep structured realm ids so that's possible.
+- Territory is still static; wars and border shifts arrive tomorrow.
+
+**Milestones**: none new.
+
+**Next (Day 13)**: history engine II: wars (declared by enemies with an army edge or by
+opportunists against unstable neighbours), battles and sieges at border towns, peace
+treaties, conquest of settlements that changes realm territory, and annexation or
+collapse of beaten realms.

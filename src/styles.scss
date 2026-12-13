@@ -237,3 +237,18 @@ button.link {
 .probe-realm { margin: 0.35rem 0 0; font-family: var(--serif); font-style: italic; color: var(--accent); }
 .map-frame.light-sea .lat, .map-frame.light-sea .wind { color: var(--ink); text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7); }
 .map-frame.light-sea .wind svg { filter: none; }
+
+/* Chronicle */
+.chronicle { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--paper-deep); max-width: 52rem; }
+.chronicle h2 { font-family: var(--serif); font-weight: 700; font-size: 1.7rem; margin: 0; }
+.chronicle .era { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: 0.2rem 0 0.8rem; }
+.chronicle details { border-bottom: 1px dotted var(--paper-deep); padding: 0.35rem 0; }
+.chronicle summary { cursor: pointer; font-family: var(--serif); font-size: 1.2rem; font-weight: 700; }
+.chronicle summary span { font-weight: 400; color: var(--ink-soft); font-size: 0.9rem; }
+.chronicle ol { list-style: none; margin: 0.4rem 0 0.6rem; padding: 0; }
+.chronicle li { display: flex; gap: 0.9rem; padding: 0.15rem 0; font-family: var(--serif); font-size: 1.05rem; line-height: 1.4; }
+.ev-year { flex: none; width: 2.6rem; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
+.ev-founding .ev-text { font-weight: 700; }
+.ev-golden-age .ev-text { color: #6a5512; }
+.ev-unrest .ev-text, .ev-rivalry .ev-text { color: #7a2a1a; }
+.ev-treaty .ev-text { color: #2a5a4a; }
