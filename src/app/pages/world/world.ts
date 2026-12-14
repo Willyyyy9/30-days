@@ -94,8 +94,22 @@ export class WorldPage {
     return c;
   });
   protected readonly realms = computed(() =>
-    [...this.world().nations.list].filter((r) => r.area > 0).sort((a, b) => b.area - a.area),
+    this.world()
+      .nations.list.map((r) => {
+        const h = this.world().history.realms[r.id];
+        return { ...r, area: h.area, population: Math.round(h.population), alive: h.alive, fate: h.fate };
+      })
+      .filter((r) => r.alive && r.area > 0)
+      .sort((a, b) => b.area - a.area),
   );
+  protected readonly fallen = computed(() =>
+    this.world().nations.list.filter((r) => !this.world().history.realms[r.id].alive).map((r) => ({
+      ...r,
+      fate: this.world().history.realms[r.id].fate,
+    })),
+  );
+  protected readonly warCount = computed(() => this.world().history.wars.length);
+
   protected readonly chronicle = computed(() => {
     const h = this.world().history;
     const centuries: { label: string; events: typeof h.events }[] = [];
@@ -288,7 +302,7 @@ export class WorldPage {
       const lake = w.hydrology.lake;
       if (mode === 'atlas') paintBiomes(w.heightmap, w.biomes, img.data, lake);
       else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
-      else if (mode === 'political') paintNations(w.heightmap, w.nations, img.data, lake);
+      else if (mode === 'political') paintNations(w.heightmap, { list: w.nations.list, map: w.history.territory }, img.data, lake);
       else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
       else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
       bctx.putImageData(img, 0, 0);
@@ -308,9 +322,9 @@ export class WorldPage {
             ? settlementLabels(w.settlements)
             : [];
         const realms = political
-          ? w.nations.list
-              .filter((r) => r.area > 60)
-              .map((r) => ({ kind: 'nation' as const, name: r.name, x: r.x, y: r.y, size: r.area }))
+          ? w.history.realms
+              .filter((r) => r.alive && r.area > 60)
+              .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
           : [];
         const natural = political
           ? w.names.features.filter((f) => f.kind !== 'landmass' && f.kind !== 'island')

@@ -2,6 +2,7 @@ import { shiftName } from './cultures';
 import { capitalise, word } from './language';
 import { Rng } from './rng';
 import { World } from './world';
+import { Districts, buildDistricts } from './districts';
 
 /** Years simulated by the chronicle. */
 export const HISTORY_YEARS = 300;
@@ -15,7 +16,13 @@ export type EventKind =
   | 'treaty'
   | 'rivalry'
   | 'growth'
-  | 'decline';
+  | 'decline'
+  | 'war'
+  | 'battle'
+  | 'conquest'
+  | 'peace'
+  | 'annexation'
+  | 'rename';
 
 export interface HistoryEvent {
   year: number;
@@ -41,6 +48,31 @@ export interface RealmState {
   /** 0 (collapse) … 1 (serene). */
   stability: number;
   rulers: Ruler[];
+  alive: boolean;
+  /** How the realm ended, if it did. */
+  fate: string | null;
+  /** Land area in cells at the end of the chronicle. */
+  area: number;
+  /** Label anchor (map cells) for the final territory. */
+  x: number;
+  y: number;
+}
+
+export interface Conquest {
+  year: number;
+  settlement: number;
+  from: number;
+  to: number;
+}
+
+export interface War {
+  attacker: number;
+  defender: number;
+  start: number;
+  end: number | null;
+  name: string;
+  /** Settlement ids that changed hands. */
+  taken: number[];
 }
 
 export interface RealmSnapshot {
@@ -63,6 +95,27 @@ export interface History {
   relations: number[][];
   /** Realm pairs that share a land border or a sea lane. */
   neighbours: [number, number][];
+  wars: War[];
+  conquests: Conquest[];
+  districts: Districts;
+  /** Founding owner of each settlement (by id). */
+  initialOwner: number[];
+  /** Owner of each settlement at the end of the chronicle (by id). */
+  owner: number[];
+  /** Realm per land cell at the end of the chronicle. */
+  territory: Int16Array;
+}
+
+/** Realm per cell for a given year, replaying conquests up to and including that year. */
+export function territoryAt(h: History, year: number): Int16Array {
+  const owner = h.initialOwner.slice();
+  for (const c of h.conquests) if (c.year <= year) owner[c.settlement] = c.to;
+  const t = new Int16Array(h.districts.seat.length).fill(-1);
+  for (let i = 0; i < t.length; i++) {
+    const s = h.districts.seat[i];
+    if (s >= 0) t[i] = owner[s] ?? -1;
+  }
+  return t;
 }
 
 const EPITHETS = [
@@ -143,7 +196,31 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     army: Math.round(r.population * 0.02),
     stability: 0.7,
     rulers: [],
+    alive: true,
+    fate: null,
+    area: r.area,
+    x: r.x,
+    y: r.y,
   }));
+
+  // --- Districts & ownership ---------------------------------------------------
+  const districts = buildDistricts(w);
+  const settlementById = new Map(w.settlements.map((s) => [s.id, s]));
+  const owner: number[] = [];
+  for (const s of w.settlements) owner[s.id] = s.nation;
+  const initialOwner = owner.slice();
+  const conquests: Conquest[] = [];
+  const wars: War[] = [];
+  const atWar = new Map<number, War>();
+  const currentNeighbours = (): [number, number][] => {
+    const set = new Set<string>();
+    for (const [p, q] of districts.adjacent) {
+      const a = owner[p];
+      const b = owner[q];
+      if (a >= 0 && b >= 0 && a !== b && state[a].alive && state[b].alive) set.add(a < b ? `${a},${b}` : `${b},${a}`);
+    }
+    return [...set].map((k) => k.split(',').map(Number) as [number, number]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  };
 
   const neighbours = realmNeighbours(w);
   const rel: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0));
@@ -161,7 +238,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     state[id].rulers.push(ruler);
     const reign = r.int(6, 42);
     queue.schedule(year + reign, () => {
-      if (year + reign >= years) return;
+      if (year + reign >= years || !state[id].alive) return;
       const heir = state[id].rulers.at(-1)!;
       const disputed = r.chance(0.25 + (1 - state[id].stability) * 0.4);
       crowning(id, year + reign);
@@ -202,6 +279,104 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
   const standing = new Map<string, 'friend' | 'enemy' | 'neutral'>();
   for (const [a, b] of neighbours) standing.set(`${a},${b}`, 'neutral');
 
+  // --- War machinery -------------------------------------------------------------
+  const wr = rng.fork('war');
+  const warName = (a: number, b: number): string => {
+    const kinds = ['War', 'War', 'Border War', 'War of the Marches', 'Long War', 'Crown War'];
+    const k = wr.pick(kinds);
+    return k === 'War' ? `the ${realms[a].name}–${realms[b].name} War` : `the ${k} of ${realms[b].name}`;
+  };
+  const distanceToRealm = (sid: number, realm: number): number => {
+    const s = settlementById.get(sid)!;
+    let best = Infinity;
+    for (const t of w.settlements) if (owner[t.id] === realm) best = Math.min(best, Math.hypot(t.x - s.x, t.y - s.y));
+    return best;
+  };
+  const transfer = (sid: number, to: number, year: number): void => {
+    const from = owner[sid];
+    const s = settlementById.get(sid)!;
+    owner[sid] = to;
+    conquests.push({ year, settlement: sid, from, to });
+    const people = s.population * 3;
+    state[from].population = Math.max(500, state[from].population - people);
+    state[to].population += people;
+    // A conqueror of another people may rename the place in its own dialect.
+    const ruling = realms[to].culture;
+    if (ruling >= 0 && ruling !== s.culture && wr.chance(0.35)) {
+      const old = s.name;
+      const renamed = shiftName(old, w.cultures.list[ruling].shifts);
+      if (renamed !== old && !w.settlements.some((t) => t.name === renamed)) {
+        s.name = renamed;
+        log(year, 'rename', [to], `The ${w.cultures.list[ruling].name} renamed ${old} as ${renamed}`);
+      }
+    }
+  };
+  const endWar = (war: War, year: number, text: string): void => {
+    war.end = year;
+    atWar.delete(war.attacker);
+    atWar.delete(war.defender);
+    rel[war.attacker][war.defender] = rel[war.defender][war.attacker] = -0.2;
+    standing.set(war.attacker < war.defender ? `${war.attacker},${war.defender}` : `${war.defender},${war.attacker}`, 'neutral');
+    log(year, 'peace', [war.attacker, war.defender], text);
+  };
+  const fight = (war: War, year: number): void => {
+    const A = state[war.attacker];
+    const D = state[war.defender];
+    // Defenders fight better at home; stability is morale.
+    const pa = A.army * (0.6 + A.stability * 0.6) * wr.range(0.7, 1.3);
+    const pd = D.army * (0.7 + D.stability * 0.6) * 1.15 * wr.range(0.7, 1.3);
+    const attackerWins = pa > pd;
+    const [win, lose] = attackerWins ? [A, D] : [D, A];
+    lose.army *= wr.range(0.7, 0.88);
+    win.army *= wr.range(0.88, 0.96);
+    lose.stability = Math.max(0, lose.stability - 0.05);
+    A.stability = Math.max(0, A.stability - 0.01);
+    D.stability = Math.max(0, D.stability - 0.02);
+
+    if (attackerWins) {
+      // Take the defender's district nearest the attacker's lands; the capital falls last.
+      const held = w.settlements.filter((s) => owner[s.id] === war.defender);
+      const capital = realms[war.defender].capital;
+      const targets = held.length > 1 ? held.filter((s) => s.id !== capital) : held;
+      const target = targets
+        .map((s) => ({ s, d: distanceToRealm(s.id, war.attacker) }))
+        .sort((p, q) => p.d - q.d || q.s.population - p.s.population)[0]?.s;
+      if (target) {
+        const big = target.rank !== 'village';
+        if (big) log(year, 'battle', [war.attacker, war.defender], `${realms[war.attacker].name} besieged and took ${target.name} from ${realms[war.defender].name}`);
+        transfer(target.id, war.attacker, year);
+        war.taken.push(target.id);
+        // Villages around a captured town usually follow it.
+        if (target.id === capital) {
+          for (const s of w.settlements) if (owner[s.id] === war.defender) transfer(s.id, war.attacker, year);
+          D.alive = false;
+          D.fate = `annexed by ${realms[war.attacker].fullName.replace(/^The /, "the ")} in ${year}`;
+          D.army = 0;
+          const last = D.rulers.at(-1);
+          if (last) last.to = year;
+          log(year, 'annexation', [war.attacker, war.defender], `${realms[war.defender].fullName} fell; its capital ${target.name} was annexed by ${realms[war.attacker].name}`);
+          war.end = year;
+          atWar.delete(war.attacker);
+          atWar.delete(war.defender);
+          return;
+        }
+      }
+    } else if (wr.chance(0.25)) {
+      log(year, 'battle', [war.defender, war.attacker], `${realms[war.defender].name} threw back the armies of ${realms[war.attacker].name}`);
+    }
+
+    // Peace comes with exhaustion, time, or a lopsided result.
+    const length = year - war.start;
+    const exhausted = A.army < D.army * 0.6 || A.stability < 0.3;
+    if (exhausted || wr.chance(Math.min(0.5, 0.08 + length * 0.04))) {
+      const taken = war.taken.filter((id) => owner[id] === war.attacker).map((id) => settlementById.get(id)!.name);
+      const terms = taken.length
+        ? `${realms[war.defender].name} ceded ${taken.length > 3 ? `${taken.length} towns and villages` : taken.join(', ')}`
+        : 'with no change of borders';
+      endWar(war, year, `Peace ended ${war.name} after ${Math.max(1, length)} years; ${terms}`);
+    }
+  };
+
   // --- Yearly loop -----------------------------------------------------------
   const yr = rng.fork('years');
   const golden = new Array<number>(n).fill(-100);
@@ -209,6 +384,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
   for (let year = 1; year <= years; year++) {
     queue.drain(year);
     for (const s of state) {
+      if (!s.alive) continue;
       const growth = 0.004 + 0.006 * s.stability + yr.range(-0.004, 0.004);
       s.population *= 1 + growth;
       s.wealth = Math.max(1, s.wealth * (1 + 0.01 * (s.stability - 0.45)) + yr.range(-0.5, 0.6));
@@ -226,8 +402,43 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
       }
     }
 
+    // --- Wars ---------------------------------------------------------------
+    const nb = currentNeighbours();
+    for (const [a, b] of nb) {
+      if (atWar.has(a) || atWar.has(b)) continue;
+      const sa = state[a];
+      const sb = state[b];
+      const [strong, weak] = sa.army >= sb.army ? [a, b] : [b, a];
+      const edge = Math.min(2.5, state[strong].army / Math.max(1, state[weak].army));
+      const foreign = realms[a].culture !== realms[b].culture;
+      // Hostility, an army edge, a foreign people and a tottering neighbour all invite war.
+      const pDeclare =
+        0.002 +
+        Math.max(0, -rel[a][b]) * 0.035 * edge +
+        (foreign ? 0.004 : 0) +
+        (state[weak].stability < 0.4 ? 0.02 : 0);
+      if (!wr.chance(pDeclare)) continue;
+      const war: War = {
+        attacker: strong,
+        defender: weak,
+        start: year,
+        end: null,
+        name: warName(strong, weak),
+        taken: [],
+      };
+      wars.push(war);
+      atWar.set(strong, war);
+      atWar.set(weak, war);
+      log(year, 'war', [strong, weak], `${realms[strong].name} declared war on ${realms[weak].name}, beginning ${war.name}`);
+    }
+    for (const war of [...new Set(atWar.values())]) {
+      if (war.start === year) continue;
+      fight(war, year);
+    }
+
     // Relations drift; crossing thresholds is newsworthy.
-    for (const [a, b] of neighbours) {
+    for (const [a, b] of currentNeighbours()) {
+      if (!standing.has(`${a},${b}`)) standing.set(`${a},${b}`, 'neutral');
       const before = rel[a][b];
       const after = Math.max(-1, Math.min(1, before * 0.98 + yr.range(-0.08, 0.08)));
       rel[a][b] = rel[b][a] = after;
@@ -255,6 +466,62 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     ? `the ${capitalise(first.name)} Reckoning`
     : `the ${capitalise(word(eraRng, w.names.language, 1, 2))} Reckoning`;
 
+  // Final territory, areas and label anchors.
+  const territory = new Int16Array(districts.seat.length).fill(-1);
+  const sx = new Float64Array(n);
+  const sy = new Float64Array(n);
+  const area = new Int32Array(n);
+  const { width } = w.heightmap;
+  for (let i = 0; i < territory.length; i++) {
+    const seat = districts.seat[i];
+    if (seat < 0) continue;
+    const o = owner[seat];
+    territory[i] = o;
+    if (o < 0) continue;
+    area[o]++;
+    sx[o] += (i % width) + 0.5;
+    sy[o] += Math.floor(i / width) + 0.5;
+  }
+  for (const st of state) {
+    st.area = area[st.id];
+    if (!area[st.id]) continue;
+    const cx = sx[st.id] / area[st.id];
+    const cy = sy[st.id] / area[st.id];
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < territory.length; i += 2) {
+      if (territory[i] !== st.id) continue;
+      const d = Math.hypot((i % width) + 0.5 - cx, Math.floor(i / width) + 0.5 - cy);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    if (best >= 0) {
+      st.x = (best % width) + 0.5;
+      st.y = Math.floor(best / width) + 0.5;
+    }
+  }
+  // Settlements now answer to their final masters.
+  for (const s of w.settlements) {
+    s.nation = owner[s.id];
+    s.capital = s.nation >= 0 && state[s.nation].alive && realms[s.nation].capital === s.id;
+  }
+
   events.sort((a, b) => a.year - b.year);
-  return { era, years, events, realms: state, snapshots, relations: rel, neighbours };
+  return {
+    era,
+    years,
+    events,
+    realms: state,
+    snapshots,
+    relations: rel,
+    neighbours,
+    wars,
+    conquests,
+    districts,
+    initialOwner,
+    owner,
+    territory,
+  };
 }

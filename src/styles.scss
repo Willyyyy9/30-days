@@ -252,3 +252,5 @@ button.link {
 .ev-golden-age .ev-text { color: #6a5512; }
 .ev-unrest .ev-text, .ev-rivalry .ev-text { color: #7a2a1a; }
 .ev-treaty .ev-text { color: #2a5a4a; }
+.fallen-h { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--ink-soft); margin: 1rem 0 0.4rem; }
+.fallen strong { font-size: 1.05rem !important; color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }

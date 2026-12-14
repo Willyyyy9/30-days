@@ -288,7 +288,7 @@ describe('nations', () => {
     expect(w.nations.list.length).toBeGreaterThan(1);
     for (const r of w.nations.list) {
       const cap = w.settlements.find((s) => s.id === r.capital)!;
-      expect(cap.capital).toBe(true);
+      expect(cap.capital).toBe(w.history.realms[r.id].alive);
       expect(w.nations.map[Math.floor(cap.y) * width + Math.floor(cap.x)]).toBe(r.id);
       expect(r.fullName).toContain(r.government);
     }
@@ -317,6 +317,24 @@ describe('history', () => {
       expect(r.rulers.length).toBeGreaterThan(1);
       expect(r.stability).toBeGreaterThanOrEqual(0);
       expect(r.stability).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+import { territoryAt } from './history';
+
+describe('wars & conquest', () => {
+  it('replays conquests consistently into the final territory', () => {
+    for (const seed of ['salt harbour', 'moth', 'amber']) {
+      const w = generateWorld(seed, 240, 160);
+      const h = w.history;
+      const replay = territoryAt(h, h.years);
+      expect(Array.from(replay)).toEqual(Array.from(h.territory));
+      // At year 0 the map matches the founding realms on every claimed cell.
+      const start = territoryAt(h, 0);
+      for (let i = 0; i < start.length; i++) if (w.nations.map[i] >= 0) expect(start[i]).toBe(w.nations.map[i]);
+      for (const r of h.realms) if (!r.alive) expect(r.area).toBe(0);
+      for (const war of h.wars) expect(war.attacker).not.toBe(war.defender);
     }
   });
 });

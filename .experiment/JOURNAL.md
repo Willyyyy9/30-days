@@ -457,3 +457,46 @@ deterministic yearly tick, with founding events recorded as the start of a chron
 opportunists against unstable neighbours), battles and sieges at border towns, peace
 treaties, conquest of settlements that changes realm territory, and annexation or
 collapse of beaten realms.
+
+## Day 13 — 2026-12-14
+
+**Done**
+- New `engine/districts.ts`: every claimed land cell belongs to the nearest settlement of its
+  founding realm (BFS over land within the realm), and districts that touch or share a
+  sea lane are adjacent. **Districts are what change hands in war**, so borders move in
+  believable chunks and realm adjacency can be recomputed each year from ownership.
+- **Wars** in the history engine:
+  - Declaration chance grows with hostility × army edge, a foreign ruling people, and an
+    unstable neighbour (opportunism). A realm fights one war at a time. Wars get names
+    ("the Border War of Kailior", "the Kungia–Elaengand War").
+  - Yearly campaigns: defenders get a home bonus, stability acts as morale, both sides bleed
+    armies. An attacker victory **besieges and takes** the defender's district nearest the
+    attacker's lands, moving its people too; the capital falls last.
+  - Taking the capital **annexes** the realm: all its remaining districts pass over, it is
+    marked fallen with its fate, and its rulers stop succeeding.
+  - Peace through exhaustion, time or chance, with terms listing ceded places.
+  - Conquerors of another people sometimes **rename** a captured town in their own dialect.
+- History output adds wars, conquests, districts, initial and final ownership, final
+  territory with areas and label anchors, and `territoryAt(year)` to replay borders at any
+  year (groundwork for the timeline scrubber on Day 15).
+- The Realms map, inspector and realms panel now show the world **after** its history:
+  surviving realms with current area and population, plus a "Fallen realms" list with
+  each one's fate. New facts: realms surviving / founded, and number of wars.
+- Area labels (realms, continents) try more positions before being dropped.
+- Tests: +1 spec (replaying conquests reproduces the final territory; year 0 equals the
+  founding map; fallen realms hold no land; nobody fights itself). Nations spec updated for
+  fallen capitals. 31/31 passing, build green.
+
+**Decisions**
+- First tuning only required "enemy" standing to declare war, which almost never happened
+  (0 wars in 300 years for one seed). Switched to a continuous hazard. Now 6–15 wars and
+  1–4 annexations per world over 300 years, which reads like real history.
+- Governments don't yet change when a principality swallows half the world; titles and
+  revolutions are a good fit for tomorrow.
+
+**Milestones**: none new.
+
+**Next (Day 14)**: history engine III: plagues and famines (spreading along roads),
+natural disasters tied to terrain (eruptions near peaks, floods on rivers, storms on
+coasts), migrations, founding of new towns and ruin of old ones, revolutions and
+change of government titles.

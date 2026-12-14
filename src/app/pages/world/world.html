@@ -151,6 +151,17 @@
           </li>
         }
       </ul>
+      @if (fallen().length) {
+        <h3 class="fallen-h">Fallen realms</h3>
+        <ul class="fallen">
+          @for (r of fallen(); track r.id) {
+            <li>
+              <i [style.background]="rgb(r.color)"></i>
+              <div><strong>{{ r.fullName }}</strong><span class="p-shift">{{ r.fate }}</span></div>
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 
@@ -282,7 +293,8 @@
         <dd>{{ world().roads.seaLaneLength * kmPerCell | number: '1.0-0' }} km</dd>
       </div>
     }
-    <div><dt>Realms</dt><dd>{{ realms().length }}</dd></div>
+    <div><dt>Realms</dt><dd>{{ realms().length }} of {{ world().nations.list.length }}</dd></div>
+    <div><dt>Wars</dt><dd>{{ warCount() }}</dd></div>
     <div><dt>Population</dt><dd>{{ settlementCounts().people | number: '1.0-0' }}</dd></div>
     <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
     @if (world().hydrology.longestCourse > 0) {

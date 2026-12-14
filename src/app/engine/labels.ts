@@ -130,6 +130,12 @@ export function drawLabels(
           [ax - d * 2, ay],
           [ax + d * 2, ay],
         ];
+        if (kind === 'nation' || kind === 'landmass') {
+          // Big area names can drift further before giving up.
+          for (const k of [2, 3]) {
+            candidates.push([ax, ay - d * k], [ax, ay + d * k], [ax - d * 2 * k, ay - d], [ax + d * 2 * k, ay + d]);
+          }
+        }
       }
       for (const [x, y] of candidates) {
         const box = { x0: x - w / 2 - 3, y0: y - px / 2 - 1, x1: x + w / 2 + 3, y1: y + px / 2 + 1 };
