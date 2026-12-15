@@ -254,3 +254,8 @@ button.link {
 .ev-treaty .ev-text { color: #2a5a4a; }
 .fallen-h { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--ink-soft); margin: 1rem 0 0.4rem; }
 .fallen strong { font-size: 1.05rem !important; color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ev-plague .ev-text, .ev-famine .ev-text { color: #5b4a1e; font-style: italic; }
+.ev-eruption .ev-text, .ev-flood .ev-text, .ev-storm .ev-text { color: #345a74; }
+.ev-revolution .ev-text, .ev-proclamation .ev-text { font-weight: 700; color: #7a2a1a; }
+.ev-war .ev-text, .ev-annexation .ev-text { font-weight: 700; }
+.ev-foundation .ev-text { color: #2a5a4a; }

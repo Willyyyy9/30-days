@@ -338,3 +338,21 @@ describe('wars & conquest', () => {
     }
   });
 });
+
+describe('calamities & society', () => {
+  it('produces calamities over many worlds without breaking invariants', () => {
+    const kinds = new Set<string>();
+    for (const seed of ['salt harbour', 'moth', 'amber', 'nine rivers']) {
+      const w = generateWorld(seed, 240, 160);
+      for (const e of w.history.events) kinds.add(e.kind);
+      for (const s of w.settlements) {
+        expect(s.population).toBeGreaterThanOrEqual(0);
+        if (s.founded !== undefined) expect(s.founded).toBeGreaterThan(0);
+      }
+      for (const r of w.history.realms) expect(r.fullName.length).toBeGreaterThan(3);
+      expect(new Set(w.settlements.map((s) => s.id)).size).toBe(w.settlements.length);
+    }
+    const seen = ['plague', 'famine', 'foundation'].filter((k) => kinds.has(k));
+    expect(seen.length).toBeGreaterThanOrEqual(2);
+  });
+});

@@ -3,6 +3,7 @@ import { capitalise, word } from './language';
 import { Rng } from './rng';
 import { World } from './world';
 import { Districts, buildDistricts } from './districts';
+import { Calamities } from './calamities';
 
 /** Years simulated by the chronicle. */
 export const HISTORY_YEARS = 300;
@@ -22,7 +23,17 @@ export type EventKind =
   | 'conquest'
   | 'peace'
   | 'annexation'
-  | 'rename';
+  | 'rename'
+  | 'plague'
+  | 'famine'
+  | 'eruption'
+  | 'flood'
+  | 'storm'
+  | 'migration'
+  | 'ruin'
+  | 'foundation'
+  | 'revolution'
+  | 'proclamation';
 
 export interface HistoryEvent {
   year: number;
@@ -42,6 +53,9 @@ export interface Ruler {
 
 export interface RealmState {
   id: number;
+  /** Current style and government (revolutions and proclamations change them). */
+  fullName: string;
+  government: string;
   population: number;
   wealth: number;
   army: number;
@@ -190,6 +204,8 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
   for (const s of w.settlements) if (s.port && s.nation >= 0) ports.set(s.nation, (ports.get(s.nation) ?? 0) + 1);
   const state: RealmState[] = realms.map((r) => ({
     id: r.id,
+    fullName: r.fullName,
+    government: r.government,
     // Settlement totals cover towns; the countryside holds several times as many people.
     population: Math.max(1000, r.population * 3),
     wealth: 10 + (ports.get(r.id) ?? 0) * 6 + r.settlements,
@@ -205,10 +221,19 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
 
   // --- Districts & ownership ---------------------------------------------------
   const districts = buildDistricts(w);
-  const settlementById = new Map(w.settlements.map((s) => [s.id, s]));
+  const byId = new Map(w.settlements.map((s) => [s.id, s]));
+  // Settlements founded during the chronicle join later, so fall back to a search.
+  const settlementById = {
+    get: (id: number) => byId.get(id) ?? w.settlements.find((s) => s.id === id),
+  };
   const owner: number[] = [];
   for (const s of w.settlements) owner[s.id] = s.nation;
   const initialOwner = owner.slice();
+  const pop: number[] = [];
+  const pop0: number[] = [];
+  for (const s of w.settlements) pop[s.id] = pop0[s.id] = s.population;
+  const seatArea = new Map<number, number>();
+  for (const seat of districts.seat) if (seat >= 0) seatArea.set(seat, (seatArea.get(seat) ?? 0) + 1);
   const conquests: Conquest[] = [];
   const wars: War[] = [];
   const atWar = new Map<number, War>();
@@ -297,7 +322,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     const s = settlementById.get(sid)!;
     owner[sid] = to;
     conquests.push({ year, settlement: sid, from, to });
-    const people = s.population * 3;
+    const people = pop[sid] * 3;
     state[from].population = Math.max(500, state[from].population - people);
     state[to].population += people;
     // A conqueror of another people may rename the place in its own dialect.
@@ -335,7 +360,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
 
     if (attackerWins) {
       // Take the defender's district nearest the attacker's lands; the capital falls last.
-      const held = w.settlements.filter((s) => owner[s.id] === war.defender);
+      const held = w.settlements.filter((s) => owner[s.id] === war.defender && s.founded === undefined);
       const capital = realms[war.defender].capital;
       const targets = held.length > 1 ? held.filter((s) => s.id !== capital) : held;
       const target = targets
@@ -377,8 +402,33 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     }
   };
 
+  // --- Calamities & society --------------------------------------------------------
+  const areaShare = (): number[] => {
+    const a = new Array<number>(n).fill(0);
+    let total = 0;
+    for (const [seat, cells] of seatArea) {
+      const o = owner[seat];
+      if (o >= 0) a[o] += cells;
+      total += cells;
+    }
+    return a.map((v) => v / (total || 1));
+  };
+  const calamities = new Calamities({
+    w,
+    rng,
+    state,
+    owner,
+    pop,
+    pop0,
+    log,
+    neighbours: () => currentNeighbours(),
+    areaShare,
+  });
+  calamities.districtSeat = districts.seat;
+
   // --- Yearly loop -----------------------------------------------------------
   const yr = rng.fork('years');
+  const growthOf = new Array<number>(n).fill(0);
   const golden = new Array<number>(n).fill(-100);
   const unrest = new Array<number>(n).fill(-100);
   for (let year = 1; year <= years; year++) {
@@ -387,6 +437,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
       if (!s.alive) continue;
       const growth = 0.004 + 0.006 * s.stability + yr.range(-0.004, 0.004);
       s.population *= 1 + growth;
+      growthOf[s.id] = growth;
       s.wealth = Math.max(1, s.wealth * (1 + 0.01 * (s.stability - 0.45)) + yr.range(-0.5, 0.6));
       s.army += (s.population * 0.01 - s.army) * 0.05;
       // Stability mean-reverts toward 0.65 with noise.
@@ -401,6 +452,12 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
         log(year, 'unrest', [s.id], `Unrest spread through ${realms[s.id].name}`);
       }
     }
+
+    for (const t of w.settlements) {
+      const o = owner[t.id];
+      if (o >= 0 && t.ruined === undefined) pop[t.id] *= 1 + growthOf[o];
+    }
+    calamities.tick(year);
 
     // --- Wars ---------------------------------------------------------------
     const nb = currentNeighbours();
@@ -504,6 +561,11 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
   }
   // Settlements now answer to their final masters.
   for (const s of w.settlements) {
+    s.population = Math.round(pop[s.id] / 10) * 10;
+    if (s.founded !== undefined) {
+      const i = Math.floor(s.y) * width + Math.floor(s.x);
+      owner[s.id] = territory[i];
+    }
     s.nation = owner[s.id];
     s.capital = s.nation >= 0 && state[s.nation].alive && realms[s.nation].capital === s.id;
   }

@@ -97,7 +97,7 @@ export class WorldPage {
     this.world()
       .nations.list.map((r) => {
         const h = this.world().history.realms[r.id];
-        return { ...r, area: h.area, population: Math.round(h.population), alive: h.alive, fate: h.fate };
+        return { ...r, fullName: h.fullName, government: h.government, area: h.area, population: Math.round(h.population), alive: h.alive, fate: h.fate };
       })
       .filter((r) => r.alive && r.area > 0)
       .sort((a, b) => b.area - a.area),
@@ -109,6 +109,18 @@ export class WorldPage {
     })),
   );
   protected readonly warCount = computed(() => this.world().history.wars.length);
+  protected readonly calamityCounts = computed(() => {
+    const c = { plague: 0, famine: 0, disaster: 0, ruin: 0, foundation: 0, revolution: 0 };
+    for (const e of this.world().history.events) {
+      if (e.kind === 'plague' && e.text.includes('came ashore')) c.plague++;
+      else if (e.kind === 'famine') c.famine++;
+      else if (e.kind === 'eruption' || e.kind === 'flood' || e.kind === 'storm') c.disaster++;
+      else if (e.kind === 'revolution') c.revolution++;
+      else if (e.kind === 'foundation') c.foundation++;
+    }
+    c.ruin = this.world().settlements.filter((s) => s.ruined !== undefined).length;
+    return c;
+  });
 
   protected readonly chronicle = computed(() => {
     const h = this.world().history;

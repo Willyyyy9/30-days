@@ -26,6 +26,10 @@ export interface Settlement {
   nation: number;
   /** True for a realm's capital. */
   capital: boolean;
+  /** Year the place was founded, when it rose during the chronicle. */
+  founded?: number;
+  /** Year the place was ruined, if it was. */
+  ruined?: number;
 }
 
 /** How hospitable each biome is to farming and settlement (0..1). */
@@ -174,6 +178,6 @@ export function generateSettlements(
 /** Label features for cities and towns (villages stay unlabelled to keep the map clean). */
 export function settlementLabels(settlements: Settlement[]): NamedFeature[] {
   return settlements
-    .filter((s) => s.rank !== 'village')
+    .filter((s) => s.rank !== 'village' && s.ruined === undefined)
     .map((s) => ({ kind: s.rank as 'city' | 'town', name: s.name, x: s.x, y: s.y, size: s.population }));
 }

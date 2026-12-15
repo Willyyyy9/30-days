@@ -500,3 +500,23 @@ collapse of beaten realms.
 natural disasters tied to terrain (eruptions near peaks, floods on rivers, storms on
 coasts), migrations, founding of new towns and ruin of old ones, revolutions and
 change of government titles.
+
+## Day 14 — 2026-12-15
+
+**Done (history engine III: the world fights back)**
+- New `engine/calamities.ts`, ticked every simulated year inside the history loop:
+  - **Plagues** come ashore at ports, travel the road and sea-lane graph, linger, kill 12–35% where they strike, then burn out (logged with a toll) and leave survivors migrating.
+  - **Famines** weigh dryness, crowding and instability; they kill and push people towards neighbouring towns.
+  - **Disasters**: eruptions near named peaks, river floods, coastal storms.
+  - **Ruins**: a non-capital town that falls below 30% of its starting people is abandoned and drawn as a broken cross.
+  - **Foundations**: stable realms found new villages on the best free land in their own territory, named in the local dialect.
+  - **Revolutions & proclamations**: collapsing stability can overthrow a government (new title via `pickGovernment`); a realm holding a third of the land proclaims an empire. Realm titles are now mutable history state.
+- Settlement populations now evolve yearly (growth by realm fortune, losses to calamity), and the final population is what the gazetteer shows.
+- UI: facts panel counts calamities and rise & fall; chronicle colours for every new event kind; gazetteer marks ruins.
+- Test: "calamities & society" spec over four seeds. 32/32 tests pass, build green.
+
+**Decisions**
+- Kept probabilities low so a 300-year chronicle has a handful of calamities, not a catalogue: famine ≈0.1–0.3%/town/yr with a 30-year cooldown, eruption 0.12%/peak/yr with modest tolls, foundations every 5 years only for stable realms.
+- War targets exclude newly founded villages so new settlements are not instantly traded.
+
+**Next (Day 15)**: Timeline scrubber: a year slider that redraws borders, settlements (founded/ruined) and the chronicle up to that year using `territoryAt`. This completes **M4**.

@@ -236,6 +236,18 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
     const y = s.y * scale;
     ctx.lineWidth = 0.6 * scale;
     ctx.strokeStyle = '#2e2419';
+    if (s.ruined !== undefined) {
+      // Ruins: a small broken cross.
+      const r = (s.rank === 'village' ? 0.9 : 1.6) * scale;
+      ctx.strokeStyle = 'rgba(60, 45, 35, 0.7)';
+      ctx.beginPath();
+      ctx.moveTo(x - r, y - r);
+      ctx.lineTo(x + r, y + r);
+      ctx.moveTo(x + r, y - r);
+      ctx.lineTo(x - r, y + r);
+      ctx.stroke();
+      continue;
+    }
     if (s.rank === 'city') {
       const r = 2.6 * scale;
       ctx.fillStyle = '#f3ead7';

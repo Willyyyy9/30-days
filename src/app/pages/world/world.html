@@ -212,7 +212,12 @@
                 }
               </span>
               <span class="gz-kind">
-                {{ t.rank }}, {{ t.population | number: '1.0-0' }} · {{ t.site }}
+                @if (t.ruined !== undefined) {
+                  ruins since {{ t.ruined }} ·
+                } @else {
+                  {{ t.rank }}, {{ t.population | number: '1.0-0' }} ·
+                }
+                {{ t.site }}
                 @if (t.culture >= 0) {
                   · {{ cultureName(t.culture) }}
                 }
@@ -295,6 +300,20 @@
     }
     <div><dt>Realms</dt><dd>{{ realms().length }} of {{ world().nations.list.length }}</dd></div>
     <div><dt>Wars</dt><dd>{{ warCount() }}</dd></div>
+    <div>
+      <dt>Calamities</dt>
+      <dd>
+        {{ calamityCounts().plague }} plagues · {{ calamityCounts().famine }} famines ·
+        {{ calamityCounts().disaster }} disasters
+      </dd>
+    </div>
+    <div>
+      <dt>Rise &amp; fall</dt>
+      <dd>
+        {{ calamityCounts().foundation }} founded · {{ calamityCounts().ruin }} ruined ·
+        {{ calamityCounts().revolution }} revolutions
+      </dd>
+    </div>
     <div><dt>Population</dt><dd>{{ settlementCounts().people | number: '1.0-0' }}</dd></div>
     <div><dt>Lakes</dt><dd>{{ world().hydrology.lakeCount }}</dd></div>
     @if (world().hydrology.longestCourse > 0) {

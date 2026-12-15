@@ -14,6 +14,8 @@ export interface Nation {
   /** Full style, e.g. "Kingdom of Kailia" or "The Kailian Republic". */
   fullName: string;
   government: string;
+  /** Adjectival form, e.g. "Kailian". */
+  adjective: string;
   /** Settlement id of the capital. */
   capital: number;
   /** Culture of the capital (the realm's ruling people), -1 if none. */
@@ -182,6 +184,7 @@ export function generateNations(
       name,
       fullName,
       government: government.title,
+      adjective,
       capital: cap.id,
       culture,
       color: nationColor(id),
@@ -206,7 +209,7 @@ export function generateNations(
   return { list, map: territory };
 }
 
-function pickGovernment(
+export function pickGovernment(
   rng: Rng,
   way: string,
   big: boolean,
