@@ -1,6 +1,7 @@
 import { Rng, hashString } from './rng';
 import { Simplex2 } from './noise';
 import { generateWorld, normaliseSeed } from './world';
+import { worldAt } from './timeline';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -354,5 +355,27 @@ describe('calamities & society', () => {
     }
     const seen = ['plague', 'famine', 'foundation'].filter((k) => kinds.has(k));
     expect(seen.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('timeline', () => {
+  it('reconstructs the world at any year consistently with the final state', () => {
+    for (const seed of ['salt harbour', 'moth']) {
+      const w = generateWorld(seed, 240, 160);
+      const h = w.history;
+      const end = worldAt(w, h.years);
+      expect(Array.from(end.territory)).toEqual(Array.from(h.territory));
+      expect(end.settlements.length).toBe(w.settlements.length);
+      const start = worldAt(w, 0);
+      expect(start.settlements.every((s) => s.founded === undefined && s.ruined === undefined)).toBe(true);
+      expect(start.realms.length).toBeGreaterThanOrEqual(end.realms.length);
+      const mid = worldAt(w, 150);
+      for (const e of mid.recent) expect(e.year).toBeLessThanOrEqual(150);
+      for (const r of mid.realms) {
+        expect(r.area).toBeGreaterThan(0);
+        expect(mid.territory[Math.floor(r.y) * w.heightmap.width + Math.floor(r.x)]).toBe(r.id);
+      }
+      for (const s of mid.settlements) if (s.capital) expect(w.nations.list[s.nation].capital).toBe(s.id);
+    }
   });
 });

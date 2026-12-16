@@ -520,3 +520,17 @@ change of government titles.
 - War targets exclude newly founded villages so new settlements are not instantly traded.
 
 **Next (Day 15)**: Timeline scrubber: a year slider that redraws borders, settlements (founded/ruined) and the chronicle up to that year using `territoryAt`. This completes **M4**.
+
+## Day 15 — 2026-12-16
+
+**Done (timeline scrubber) — MILESTONE M4 REACHED: a living history you can watch.**
+- New `engine/timeline.ts` with `worldAt(world, year)`: replays conquests to rebuild borders, shows settlements only once founded and as ruins only after they fell, recomputes capitals, realm areas, label anchors (owned cell nearest the centroid) and the most recent events up to that year.
+- Realm snapshots (every 10 years) now record the realm's title, so revolutions and imperial proclamations show under the right name at the right time.
+- Realms view gets a timeline bar: play/pause (2 years per tick, about 14 s for the full 300 years), ten-year steps, a year slider and the era name. While scrubbing, the map redraws borders, markers and realm names for that year, a live strip shows the latest events, the realm panel lists realms as they stood (with area and population of the time), and future entries fade in the chronicle.
+- Test: timeline spec (end-of-chronicle reconstruction equals the final state; year 0 has no foundations or ruins; label anchors sit inside their realm; capitals are real capitals). 33/33 tests pass, build green. Checked visually at years 0, 120 and 300 and while playing; no console errors.
+
+**Decisions**
+- Kept the scrubber in the Realms view only; other modes always show the end of the chronicle so the atlas stays a single coherent picture.
+- Reconstruct on demand rather than storing per-year territories: one `worldAt` is a few hundred thousand cell visits, fast enough for smooth playback.
+
+**Next (Day 16)**: Chronicle prose writer: turn the event log into readable annals, with sentence variety, linked reigns and per-realm histories.

@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -22,6 +23,7 @@ const RENDER_SCALE = 3;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
+import { WorldAt, worldAt } from '../../engine/timeline';
 import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
@@ -53,6 +55,61 @@ export class WorldPage {
   });
 
   protected readonly kmPerCell = KM_PER_CELL;
+
+  // --- Timeline ---------------------------------------------------------------
+  /** Year shown on the Realms map; null means the end of the chronicle. */
+  protected readonly year = signal<number | null>(null);
+  protected readonly playing = signal(false);
+  private playTimer: ReturnType<typeof setInterval> | null = null;
+  /** The world as it stood in the scrubbed year (political mode only). */
+  protected readonly at = computed<WorldAt | null>(() => {
+    const y = this.year();
+    return y === null || this.mode() !== 'political' ? null : worldAt(this.world(), y);
+  });
+  protected readonly shownYear = computed(() => this.year() ?? this.world().history.years);
+
+  protected scrub(value: string): void {
+    this.stop();
+    const y = Number(value);
+    this.year.set(y >= this.world().history.years ? null : y);
+  }
+
+  protected togglePlay(): void {
+    if (this.playing()) return this.stop();
+    const end = this.world().history.years;
+    if (this.year() === null) this.year.set(0);
+    this.playing.set(true);
+    this.playTimer = setInterval(() => {
+      const next = (this.year() ?? end) + 2;
+      if (next >= end) {
+        this.year.set(null);
+        this.stop();
+      } else this.year.set(next);
+    }, 90);
+  }
+
+  protected stop(): void {
+    if (this.playTimer) clearInterval(this.playTimer);
+    this.playTimer = null;
+    this.playing.set(false);
+  }
+
+  protected step(delta: number): void {
+    this.stop();
+    const end = this.world().history.years;
+    const y = Math.max(0, Math.min(end, (this.year() ?? end) + delta));
+    this.year.set(y >= end ? null : y);
+  }
+
+  /** Realm list for the side panel, following the scrubbed year when there is one. */
+  protected readonly realmsShown = computed(() => {
+    const at = this.at();
+    if (!at) return this.realms();
+    return at.realms.map((r) => {
+      const n = this.world().nations.list[r.id];
+      return { ...n, fullName: r.fullName, area: r.area, population: r.population, alive: true, fate: null };
+    });
+  });
 
   // --- Pan & zoom -------------------------------------------------------------
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
@@ -289,11 +346,16 @@ export class WorldPage {
       this.world();
       this.resetView();
       this.closeProbe();
+      this.stop();
+      this.year.set(null);
     });
+    inject(DestroyRef).onDestroy(() => this.stop());
     document.fonts?.ready.then(() => this.fontsReady.update((v) => v + 1));
     effect(() => {
       const w = this.world();
       const mode = this.mode();
+      const at = this.at();
+      const settlements = at ? at.settlements : w.settlements;
       // Re-render once web fonts are in so labels use the atlas typeface.
       this.fontsReady();
       this.title.setTitle(`${w.name} · The Unwritten Atlas`);
@@ -314,7 +376,7 @@ export class WorldPage {
       const lake = w.hydrology.lake;
       if (mode === 'atlas') paintBiomes(w.heightmap, w.biomes, img.data, lake);
       else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
-      else if (mode === 'political') paintNations(w.heightmap, { list: w.nations.list, map: w.history.territory }, img.data, lake);
+      else if (mode === 'political') paintNations(w.heightmap, { list: w.nations.list, map: at ? at.territory : w.history.territory }, img.data, lake);
       else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
       else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
       bctx.putImageData(img, 0, 0);
@@ -326,14 +388,18 @@ export class WorldPage {
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
       if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawRoads(ctx, w.roads, RENDER_SCALE);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawSettlements(ctx, w.settlements, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawSettlements(ctx, settlements, RENDER_SCALE);
       if (this.showLabels()) {
         const political = mode === 'political';
         const settled =
           mode === 'atlas' || mode === 'relief' || mode === 'peoples' || political
-            ? settlementLabels(w.settlements)
+            ? settlementLabels(settlements)
             : [];
-        const realms = political
+        const realms = at
+          ? at.realms
+              .filter((r) => r.area > 60)
+              .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
+          : political
           ? w.history.realms
               .filter((r) => r.alive && r.area > 60)
               .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
@@ -356,7 +422,7 @@ export class WorldPage {
             drawCompass(ctx, corners.compass, RENDER_SCALE),
           );
         }
-        const markers = settled.length ? markerBoxes(w.settlements, w.names.features, RENDER_SCALE) : markerBoxes([], w.names.features, RENDER_SCALE);
+        const markers = settled.length ? markerBoxes(settlements, w.names.features, RENDER_SCALE) : markerBoxes([], w.names.features, RENDER_SCALE);
         drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE, [...reserved, ...markers]);
       }
     });

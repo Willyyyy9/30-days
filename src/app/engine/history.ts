@@ -95,6 +95,8 @@ export interface RealmSnapshot {
   wealth: number;
   army: number;
   stability: number;
+  /** Realm title at the time, since revolutions and proclamations change it. */
+  fullName: string;
 }
 
 export interface History {
@@ -294,6 +296,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
         wealth: Math.round(s.wealth),
         army: Math.round(s.army),
         stability: Math.round(s.stability * 100) / 100,
+        fullName: s.fullName,
       });
     }
   };

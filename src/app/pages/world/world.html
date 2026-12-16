@@ -115,6 +115,41 @@
     }
   </figure>
 
+  @if (mode() === 'political') {
+    <section class="timeline" aria-label="Timeline">
+      <div class="tl-controls">
+        <button type="button" class="tl-play" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause' : 'Play the chronicle'">
+          {{ playing() ? '❚❚' : '▶' }}
+        </button>
+        <button type="button" class="tl-step" aria-label="Ten years back" (click)="step(-10)" [disabled]="shownYear() <= 0">«</button>
+        <input
+          type="range"
+          class="tl-range"
+          min="0"
+          [max]="world().history.years"
+          step="1"
+          [value]="shownYear()"
+          (input)="scrub($any($event.target).value)"
+          aria-label="Year of the chronicle"
+        />
+        <button type="button" class="tl-step" aria-label="Ten years forward" (click)="step(10)" [disabled]="year() === null">»</button>
+        <span class="tl-year">
+          Year <strong>{{ shownYear() }}</strong>
+          <span class="tl-era">of {{ world().history.era }}</span>
+        </span>
+      </div>
+      @if (at(); as a) {
+        <ol class="tl-recent" aria-live="polite">
+          @for (e of a.recent; track $index) {
+            <li [class]="'ev ev-' + e.kind"><span class="ev-year">{{ e.year }}</span> {{ e.text }}.</li>
+          }
+        </ol>
+      } @else {
+        <p class="tl-hint">Drag the year or press play to watch borders shift across the chronicle.</p>
+      }
+    </section>
+  }
+
   @if (mode() === 'atlas') {
     <section class="biome-legend" aria-label="Biomes">
       <h2>Lands &amp; biomes</h2>
@@ -132,9 +167,9 @@
 
   @if (mode() === 'political') {
     <section class="peoples realms" aria-label="Realms">
-      <h2>Realms of {{ world().name }}</h2>
+      <h2>Realms of {{ world().name }}@if (at()) { <span class="realms-year">in the year {{ shownYear() }}</span>}</h2>
       <ul>
-        @for (r of realms(); track r.id) {
+        @for (r of realmsShown(); track r.id) {
           <li>
             <i [style.background]="rgb(r.color)"></i>
             <div>
@@ -146,12 +181,14 @@
               @if (r.culture >= 0) {
                 <span class="p-shift">ruled by the {{ cultureName(r.culture) }}</span>
               }
-              <span class="p-shift">reigning: {{ currentRuler(r.id) }}</span>
+              @if (!at()) {
+                <span class="p-shift">reigning: {{ currentRuler(r.id) }}</span>
+              }
             </div>
           </li>
         }
       </ul>
-      @if (fallen().length) {
+      @if (!at() && fallen().length) {
         <h3 class="fallen-h">Fallen realms</h3>
         <ul class="fallen">
           @for (r of fallen(); track r.id) {
@@ -248,7 +285,7 @@
         <summary>{{ c.label }} <span>({{ c.events.length }})</span></summary>
         <ol>
           @for (e of c.events; track $index) {
-            <li [class]="'ev ev-' + e.kind">
+            <li [class]="'ev ev-' + e.kind" [class.future]="e.year > shownYear()">
               <span class="ev-year">{{ e.year }}</span>
               <span class="ev-text">{{ e.text }}.</span>
             </li>
