@@ -1,3 +1,4 @@
+import { capitalise as upFirst, list, theName, years as spanOf } from './words';
 import { shiftName } from './cultures';
 import { capitalise, word } from './language';
 import { Rng } from './rng';
@@ -378,11 +379,11 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
         if (target.id === capital) {
           for (const s of w.settlements) if (owner[s.id] === war.defender) transfer(s.id, war.attacker, year);
           D.alive = false;
-          D.fate = `annexed by ${realms[war.attacker].fullName.replace(/^The /, "the ")} in ${year}`;
+          D.fate = `annexed by ${theName(A.fullName)} in ${year}`;
           D.army = 0;
           const last = D.rulers.at(-1);
           if (last) last.to = year;
-          log(year, 'annexation', [war.attacker, war.defender], `${realms[war.defender].fullName} fell; its capital ${target.name} was annexed by ${realms[war.attacker].name}`);
+          log(year, 'annexation', [war.attacker, war.defender], `${upFirst(theName(D.fullName))} fell; its capital ${target.name} was annexed by ${realms[war.attacker].name}`);
           war.end = year;
           atWar.delete(war.attacker);
           atWar.delete(war.defender);
@@ -399,9 +400,9 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     if (exhausted || wr.chance(Math.min(0.5, 0.08 + length * 0.04))) {
       const taken = war.taken.filter((id) => owner[id] === war.attacker).map((id) => settlementById.get(id)!.name);
       const terms = taken.length
-        ? `${realms[war.defender].name} ceded ${taken.length > 3 ? `${taken.length} towns and villages` : taken.join(', ')}`
+        ? `${realms[war.defender].name} ceded ${taken.length > 3 ? `${taken.length} towns and villages` : list(taken)}`
         : 'with no change of borders';
-      endWar(war, year, `Peace ended ${war.name} after ${Math.max(1, length)} years; ${terms}`);
+      endWar(war, year, `Peace ended ${war.name} after ${spanOf(length)}${taken.length ? '; ' : ', '}${terms}`);
     }
   };
 

@@ -283,3 +283,18 @@ button.link {
 @media (max-width: 560px) {
   .tl-era { display: none; }
 }
+
+/* Annals */
+.chron-tabs { display: flex; margin: 0.2rem 0 0.8rem; }
+.chron-tabs button {
+  background: transparent; color: var(--ink); border: 1px solid var(--ink-soft);
+  margin-right: -1px; padding: 0.35rem 0.9rem; font-size: 0.85rem; cursor: pointer;
+}
+.chron-tabs button.active { background: var(--ink); color: var(--paper); }
+.annal-summary { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink-soft); margin: 0.5rem 0 0.8rem; line-height: 1.45; }
+.annal-p { font-family: var(--serif); font-size: 1.08rem; line-height: 1.6; margin: 0 0 0.9rem; text-align: justify; hyphens: auto; }
+.annal-summary + .annal-p::first-letter { font-size: 2.6em; float: left; line-height: 0.9; padding: 0.08em 0.1em 0 0; color: var(--accent); font-weight: 700; }
+.annal-p.future { opacity: 0.3; }
+.realm-story { margin-top: 0.2rem; }
+.realm-story summary { cursor: pointer; font-size: 0.8rem; color: var(--accent); font-style: italic; }
+.realm-story p { font-family: var(--serif); font-size: 0.98rem; line-height: 1.45; margin: 0.3rem 0 0.2rem; }

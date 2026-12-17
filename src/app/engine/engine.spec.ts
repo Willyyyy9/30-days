@@ -2,6 +2,7 @@ import { Rng, hashString } from './rng';
 import { Simplex2 } from './noise';
 import { generateWorld, normaliseSeed } from './world';
 import { worldAt } from './timeline';
+import { writeAnnals } from './annals';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -377,5 +378,27 @@ describe('timeline', () => {
       }
       for (const s of mid.settlements) if (s.capital) expect(w.nations.list[s.nation].capital).toBe(s.id);
     }
+  });
+});
+
+describe('annals', () => {
+  it('writes deterministic, well-formed prose for every century and realm', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const a = writeAnnals(w);
+    const b = writeAnnals(generateWorld('salt harbour', 240, 160));
+    expect(a).toEqual(b);
+    expect(a.chapters.length).toBe(Math.ceil(w.history.years / 100));
+    expect(a.realms.length).toBe(w.nations.list.length);
+    for (const c of a.chapters) {
+      expect(c.summary.length).toBeGreaterThan(10);
+      for (const p of c.paragraphs) {
+        expect(p.text).toMatch(/^[A-Z]/);
+        expect(p.text).toMatch(/\.$/);
+        expect(p.text).not.toMatch(/undefined|NaN|\.\./);
+        expect(p.from).toBeGreaterThanOrEqual(c.from);
+        expect(p.to).toBeLessThanOrEqual(c.to);
+      }
+    }
+    for (const r of a.realms) expect(r).toMatch(/^The .+ was founded/);
   });
 });

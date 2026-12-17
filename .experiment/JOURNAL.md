@@ -534,3 +534,18 @@ change of government titles.
 - Reconstruct on demand rather than storing per-year territories: one `worldAt` is a few hundred thousand cell visits, fast enough for smooth playback.
 
 **Next (Day 16)**: Chronicle prose writer: turn the event log into readable annals, with sentence variety, linked reigns and per-realm histories.
+
+## Day 16 — 2026-12-17
+
+**Done (chronicle prose writer)**
+- New `engine/annals.ts`: `writeAnnals(world)` turns the event log into readable annals. Each century becomes a chapter with an italic summary of what defined it (the realm that rose, how warlike it was, which realms fell, plague and hunger, revolutions, golden ages, or "a quiet age") and flowing paragraphs. Sentences are linked by varied time phrases ("The following year", "Three years later", "Meanwhile", "By 120") that never repeat back to back; paragraphs break on long silences.
+- Editing for readability: the founding is told as one opening paragraph naming every realm; successions and unrest are kept only for the three great realms; a siege that ends in annexation is told once; a renaming right after a conquest folds into the conquest's sentence; a few event kinds get alternative phrasings.
+- Realm biographies: founding, number of rulers and the longest reign, wars with towns won and lost, golden ages, revolutions and proclamations, and either today's extent and ruler or the realm's fate. Shown as an "its history" fold-out under every living and fallen realm.
+- Chronicle section now has Annals (default, with drop caps) and Ledger (the previous event list) tabs; paragraphs after the scrubbed year fade like ledger entries.
+- Grammar fixes in source events: "after a single year", "with no change of borders" joined by a comma, lists with "and", "the Kingdom of X" mid-sentence via new `engine/words.ts` helpers, and fates now name the conqueror by its title at the time (e.g. an empire, not its founding principality).
+- Test: annals spec (deterministic, one chapter per century, well-formed sentences, paragraph year ranges inside their chapter, a biography per realm). 34/34 tests pass, build green; checked in the browser with no console errors.
+
+**Decisions**
+- Prose is assembled from the factual lines rather than written from scratch per kind, so every future event kind reads acceptably without extra work; flavour comes from linking, folding and selective omission.
+
+**Next (Day 17)**: Gazetteer pages: a page per settlement and realm (`/world/:seed/place/:id`) with its story, population over time, rulers and nearby features.

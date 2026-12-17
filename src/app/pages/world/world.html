@@ -183,6 +183,10 @@
               }
               @if (!at()) {
                 <span class="p-shift">reigning: {{ currentRuler(r.id) }}</span>
+                <details class="realm-story">
+                  <summary>its history</summary>
+                  <p>{{ annals().realms[r.id] }}</p>
+                </details>
               }
             </div>
           </li>
@@ -194,7 +198,13 @@
           @for (r of fallen(); track r.id) {
             <li>
               <i [style.background]="rgb(r.color)"></i>
-              <div><strong>{{ r.fullName }}</strong><span class="p-shift">{{ r.fate }}</span></div>
+              <div>
+                <strong>{{ r.fullName }}</strong><span class="p-shift">{{ r.fate }}</span>
+                <details class="realm-story">
+                  <summary>its history</summary>
+                  <p>{{ annals().realms[r.id] }}</p>
+                </details>
+              </div>
             </li>
           }
         </ul>
@@ -280,18 +290,34 @@
       {{ world().history.years }} years of {{ world().history.era }} ·
       {{ world().history.events.length }} recorded events
     </p>
-    @for (c of chronicle(); track c.label; let first = $first) {
-      <details [open]="first">
-        <summary>{{ c.label }} <span>({{ c.events.length }})</span></summary>
-        <ol>
-          @for (e of c.events; track $index) {
-            <li [class]="'ev ev-' + e.kind" [class.future]="e.year > shownYear()">
-              <span class="ev-year">{{ e.year }}</span>
-              <span class="ev-text">{{ e.text }}.</span>
-            </li>
+    <div class="chron-tabs" role="tablist" aria-label="Chronicle view">
+      <button type="button" role="tab" [class.active]="chronicleView() === 'annals'" [attr.aria-selected]="chronicleView() === 'annals'" (click)="chronicleView.set('annals')">Annals</button>
+      <button type="button" role="tab" [class.active]="chronicleView() === 'ledger'" [attr.aria-selected]="chronicleView() === 'ledger'" (click)="chronicleView.set('ledger')">Ledger</button>
+    </div>
+    @if (chronicleView() === 'annals') {
+      @for (c of annals().chapters; track c.title; let first = $first) {
+        <details class="annal" [open]="first">
+          <summary>{{ c.title }} <span>({{ c.from }}–{{ c.to }})</span></summary>
+          <p class="annal-summary">{{ c.summary }}</p>
+          @for (p of c.paragraphs; track $index) {
+            <p class="annal-p" [class.future]="p.from > shownYear()">{{ p.text }}</p>
           }
-        </ol>
-      </details>
+        </details>
+      }
+    } @else {
+      @for (c of chronicle(); track c.label; let first = $first) {
+        <details [open]="first">
+          <summary>{{ c.label }} <span>({{ c.events.length }})</span></summary>
+          <ol>
+            @for (e of c.events; track $index) {
+              <li [class]="'ev ev-' + e.kind" [class.future]="e.year > shownYear()">
+                <span class="ev-year">{{ e.year }}</span>
+                <span class="ev-text">{{ e.text }}.</span>
+              </li>
+            }
+          </ol>
+        </details>
+      }
     }
   </section>
 

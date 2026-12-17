@@ -1,3 +1,4 @@
+import { list, theName, years } from './words';
 import { shiftName } from './cultures';
 import { Namer } from './language';
 import { pickGovernment } from './nations';
@@ -120,7 +121,7 @@ export class Calamities {
         year,
         'plague',
         realms,
-        `${cap(p.name)} burned out after ${Math.max(1, year - p.start)} years, having reached ${p.hit.size} places and killed some ${roundPeople(p.dead)}`,
+        `${cap(p.name)} burned out after ${years(year - p.start)}, having ${p.hit.size === 1 ? 'never spread beyond its first port' : `reached ${p.hit.size} places`} and killed some ${roundPeople(p.dead)}`,
       );
       // Survivors flee the worst-hit realm for a calmer neighbour.
       if (realms.length) this.migrate(year, realms[0], 'plague');
@@ -175,7 +176,7 @@ export class Calamities {
       let dead = 0;
       for (const s of near) dead += this.kill(s.id, r.range(0.05, 0.25) * (1 - Math.hypot(s.x - f.x, s.y - f.y) / 40));
       const realms = [...new Set(near.map((s) => owner[s.id]))];
-      log(year, 'eruption', realms, `${f.name} erupted${near.length ? `, burying fields around ${near.slice(0, 3).map((s) => s.name).join(', ')}` : ''}${dead > 500 ? `; some ${roundPeople(dead)} died` : ''}`);
+      log(year, 'eruption', realms, `${f.name} erupted${near.length ? `, burying fields around ${list(near.slice(0, 3).map((s) => s.name))}` : ''}${dead > 500 ? `; some ${roundPeople(dead)} died` : ''}`);
       for (const o of realms) state[o].stability = Math.max(0, state[o].stability - 0.08);
     }
     for (const s of w.settlements) {
@@ -270,7 +271,7 @@ export class Calamities {
       if (shares[s.id] > 0.33 && s.government !== 'Empire') {
         s.government = 'Empire';
         s.fullName = `The ${nation.adjective} Empire`;
-        log(year, 'proclamation', [s.id], `${s.rulers.at(-1)!.name} proclaimed ${s.fullName.replace(/^The /, 'the ')}`);
+        log(year, 'proclamation', [s.id], `${s.rulers.at(-1)!.name} proclaimed ${theName(s.fullName)}`);
         continue;
       }
       if (s.stability > 0.22 || year - this.lastRevolt[s.id] < 40 || !this.r.chance(0.2)) continue;
@@ -282,7 +283,7 @@ export class Calamities {
       s.government = gov.title;
       s.fullName = gov.adjectival ? `The ${nation.adjective} ${gov.title}` : `${gov.title} of ${nation.name}`;
       s.stability = 0.5;
-      log(year, 'revolution', [s.id], `Revolution overthrew ${old.replace(/^The /, 'the ')}; in its place rose ${s.fullName.startsWith('The ') ? s.fullName.replace(/^The /, 'the ') : `the ${s.fullName}`}`);
+      log(year, 'revolution', [s.id], `Revolution overthrew ${theName(old)}; in its place rose ${theName(s.fullName)}`);
     }
   }
 }

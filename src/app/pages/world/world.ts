@@ -24,6 +24,7 @@ const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
 import { WorldAt, worldAt } from '../../engine/timeline';
+import { writeAnnals } from '../../engine/annals';
 import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
@@ -178,6 +179,9 @@ export class WorldPage {
     c.ruin = this.world().settlements.filter((s) => s.ruined !== undefined).length;
     return c;
   });
+
+  protected readonly annals = computed(() => writeAnnals(this.world(), KM_PER_CELL));
+  protected readonly chronicleView = signal<'annals' | 'ledger'>('annals');
 
   protected readonly chronicle = computed(() => {
     const h = this.world().history;
