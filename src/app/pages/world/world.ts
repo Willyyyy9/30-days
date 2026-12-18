@@ -12,7 +12,7 @@ import {
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { generateWorld } from '../../engine/world';
+import { WorldStore } from '../../world-store';
 import { riverThreshold } from '../../engine/hydrology';
 import { CellInfo, clampPan, inspectCell } from '../../engine/inspect';
 import { settlementLabels } from '../../engine/settlements';
@@ -39,7 +39,8 @@ export class WorldPage {
   private readonly title = inject(Title);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('map');
 
-  protected readonly world = computed(() => generateWorld(this.seed()));
+  private readonly store = inject(WorldStore);
+  protected readonly world = computed(() => this.store.get(this.seed()));
   protected readonly mode = signal<MapMode>('atlas');
   protected readonly modes: { id: MapMode; label: string }[] = [
     { id: 'atlas', label: 'Atlas' },

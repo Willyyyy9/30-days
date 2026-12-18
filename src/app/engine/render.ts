@@ -208,6 +208,7 @@ export function drawRivers(
   threshold: number,
   scale: number,
   alpha = 1,
+  width = scale,
 ): void {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -218,7 +219,7 @@ export function drawRivers(
     const p = r.points;
     for (let i = 1; i < p.length; i++) {
       const q = r.flow[i] / threshold;
-      ctx.lineWidth = scale * Math.min(2.6, 0.32 + 0.38 * Math.log2(q + 1));
+      ctx.lineWidth = width * Math.min(2.6, 0.32 + 0.38 * Math.log2(q + 1));
       ctx.beginPath();
       ctx.moveTo(p[i - 1][0] * scale, p[i - 1][1] * scale);
       ctx.lineTo(p[i][0] * scale, p[i][1] * scale);
@@ -229,16 +230,16 @@ export function drawRivers(
 }
 
 /** Settlement markers: walled square for cities, ringed dot for towns, dot for villages. */
-export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Settlement[], scale: number): void {
+export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Settlement[], scale: number, size = scale): void {
   ctx.save();
   for (const s of [...settlements].reverse()) {
     const x = s.x * scale;
     const y = s.y * scale;
-    ctx.lineWidth = 0.6 * scale;
+    ctx.lineWidth = 0.6 * size;
     ctx.strokeStyle = '#2e2419';
     if (s.ruined !== undefined) {
       // Ruins: a small broken cross.
-      const r = (s.rank === 'village' ? 0.9 : 1.6) * scale;
+      const r = (s.rank === 'village' ? 0.9 : 1.6) * size;
       ctx.strokeStyle = 'rgba(60, 45, 35, 0.7)';
       ctx.beginPath();
       ctx.moveTo(x - r, y - r);
@@ -249,7 +250,7 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
       continue;
     }
     if (s.rank === 'city') {
-      const r = 2.6 * scale;
+      const r = 2.6 * size;
       ctx.fillStyle = '#f3ead7';
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.strokeRect(x - r, y - r, r * 2, r * 2);
@@ -258,17 +259,17 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
     } else if (s.rank === 'town') {
       ctx.fillStyle = '#f3ead7';
       ctx.beginPath();
-      ctx.arc(x, y, 1.9 * scale, 0, Math.PI * 2);
+      ctx.arc(x, y, 1.9 * size, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#2e2419';
       ctx.beginPath();
-      ctx.arc(x, y, 0.8 * scale, 0, Math.PI * 2);
+      ctx.arc(x, y, 0.8 * size, 0, Math.PI * 2);
       ctx.fill();
     } else {
       ctx.fillStyle = 'rgba(46, 36, 25, 0.8)';
       ctx.beginPath();
-      ctx.arc(x, y, 0.75 * scale, 0, Math.PI * 2);
+      ctx.arc(x, y, 0.75 * size, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -276,7 +277,7 @@ export function drawSettlements(ctx: CanvasRenderingContext2D, settlements: Sett
 }
 
 /** Roads as fine red-brown lines, tracks dotted, sea lanes as pale dashes. */
-export function drawRoads(ctx: CanvasRenderingContext2D, roads: Roads, scale: number): void {
+export function drawRoads(ctx: CanvasRenderingContext2D, roads: Roads, scale: number, size = scale): void {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -288,8 +289,8 @@ export function drawRoads(ctx: CanvasRenderingContext2D, roads: Roads, scale: nu
   for (const kind of ['sea', 'track', 'road'] as const) {
     const st = style[kind];
     ctx.strokeStyle = st.color;
-    ctx.lineWidth = st.width * scale;
-    ctx.setLineDash(st.dash.map((d) => d * scale));
+    ctx.lineWidth = st.width * size;
+    ctx.setLineDash(st.dash.map((d) => d * size));
     for (const r of roads.routes) {
       if (r.kind !== kind) continue;
       ctx.beginPath();

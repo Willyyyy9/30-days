@@ -549,3 +549,19 @@ change of government titles.
 - Prose is assembled from the factual lines rather than written from scratch per kind, so every future event kind reads acceptably without extra work; flavour comes from linking, folding and selective omission.
 
 **Next (Day 17)**: Gazetteer pages: a page per settlement and realm (`/world/:seed/place/:id`) with its story, population over time, rulers and nearby features.
+
+## Day 17 — 2026-12-18
+
+**Fixed first**: the Day 16 CI run deployed fine but the screenshot job failed installing Playwright's system packages (a third-party apt source on the runner returned 403). The install step now retries without that source and falls back to a browser-only install.
+
+**Done (gazetteer pages)**
+- New routes `/world/:seed/place/:id` and `/world/:seed/realm/:id`, lazy-loaded. A root `WorldStore` caches the last three generated worlds, so moving between the atlas and its pages is instant.
+- History now takes a census of every settlement every ten years (`history.censuses`).
+- New `engine/places.ts`: `describePlace` (intro prose with site, land, height, founding, former names traced back through renamings, ruler, times it changed hands, past peak; owners over time; every chronicle line that mentions it under any of its names; nearest named features with distance and direction; nearest neighbours) and `describeRealm` (biography, rulers with reigns, wars with enemy and outcome from the realm's side, towns held, events, population/army/wealth series).
+- New `engine/locator.ts`: a close-up atlas map centred on a place (cached full-resolution biome raster, rivers, roads, markers, names, a ring on the focus), and a realm map showing the realm's lands in colour against parchment (its last lands for fallen realms).
+- New `ui/sparkline.ts`: small SVG line chart, each series on its own scale with its peak in the caption.
+- Place and realm pages with a two-column layout that stacks on phones; links from the atlas's realm list, fallen realms and town gazetteer, and between places, realms and enemies.
+- Render helpers accept separate marker/line sizes so close-ups do not draw giant symbols. Inspector shows a realm's current title.
+- Test: gazetteer spec over every settlement and realm of a world. 35/35 tests pass, build green; checked place, realm and direct deep-link loads plus phone width (no horizontal scroll), no console errors.
+
+**Next (Day 18)**: Religions and myths: faiths that rise from cultures, spread along roads, schism, with a creation myth written from the world's own geography.

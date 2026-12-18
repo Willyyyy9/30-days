@@ -173,7 +173,7 @@
           <li>
             <i [style.background]="rgb(r.color)"></i>
             <div>
-              <strong>{{ r.fullName }}</strong>
+              <strong><a class="gz-link" [routerLink]="['/world', world().seed, 'realm', r.id]">{{ r.fullName }}</a></strong>
               <span class="p-way">
                 capital {{ settlementName(r.capital) }} · {{ area(r.area) | number: '1.0-0' }} km² ·
                 {{ r.population | number: '1.0-0' }} people
@@ -199,7 +199,7 @@
             <li>
               <i [style.background]="rgb(r.color)"></i>
               <div>
-                <strong>{{ r.fullName }}</strong><span class="p-shift">{{ r.fate }}</span>
+                <strong><a class="gz-link" [routerLink]="['/world', world().seed, 'realm', r.id]">{{ r.fullName }}</a></strong><span class="p-shift">{{ r.fate }}</span>
                 <details class="realm-story">
                   <summary>its history</summary>
                   <p>{{ annals().realms[r.id] }}</p>
@@ -253,7 +253,7 @@
           @for (t of towns(); track t.id) {
             <li>
               <span class="gz-name">
-                {{ t.name }}
+                <a class="gz-link" [routerLink]="['/world', world().seed, 'place', t.id]">{{ t.name }}</a>
                 @if (t.id === 0) {
                   <span class="gz-cap" title="Largest city">★</span>
                 }

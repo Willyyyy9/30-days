@@ -121,6 +121,8 @@ export interface History {
   owner: number[];
   /** Realm per land cell at the end of the chronicle. */
   territory: Int16Array;
+  /** Settlement populations (by id) every 10 years; 0 before a foundation. */
+  censuses: { year: number; pop: number[] }[];
 }
 
 /** Realm per cell for a given year, replaying conquests up to and including that year. */
@@ -289,6 +291,7 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
   }
 
   const snapshots: RealmSnapshot[][] = realms.map(() => []);
+  const censuses: History['censuses'] = [];
   const snap = (year: number): void => {
     for (const s of state) {
       snapshots[s.id].push({
@@ -300,6 +303,9 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
         fullName: s.fullName,
       });
     }
+    const census: number[] = [];
+    for (const t of w.settlements) census[t.id] = t.ruined !== undefined ? 0 : Math.round(pop[t.id] ?? 0);
+    censuses.push({ year, pop: census });
   };
   snap(0);
 
@@ -589,5 +595,6 @@ export function simulateHistory(rng: Rng, w: World, years = HISTORY_YEARS): Hist
     initialOwner,
     owner,
     territory,
+    censuses,
   };
 }

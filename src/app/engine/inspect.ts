@@ -53,7 +53,7 @@ export function inspectCell(w: World, x: number, y: number, riverThreshold: numb
     biome: sea ? BIOMES[0].name : lake ? 'Lake' : BIOMES[w.biomes.map[i]].name,
     river: !sea && !lake && w.hydrology.flow[i] >= riverThreshold,
     road: w.roads.onRoad[i] === 1,
-    realm: w.history.territory[i] >= 0 ? w.nations.list[w.history.territory[i]].fullName : null,
+    realm: w.history.territory[i] >= 0 ? w.history.realms[w.history.territory[i]].fullName : null,
     nearest,
   };
 }

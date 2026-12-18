@@ -1,0 +1,87 @@
+<main class="world gz-page">
+  <nav class="crumbs">
+    <a [routerLink]="['/world', world().seed]">← {{ world().name }}</a>
+  </nav>
+  @if (realm(); as r) {
+    <header class="gz-head">
+      <p class="gz-kicker">
+        <i class="gz-swatch" [style.background]="color()"></i>
+        {{ r.state.government }}
+        @if (r.culture) { · ruled by the {{ r.culture }} }
+        @if (!r.state.alive) { · fallen }
+      </p>
+      <h1 class="world-name" [class.gz-fallen]="!r.state.alive">{{ r.state.fullName }}</h1>
+    </header>
+
+    <div class="gz-layout">
+      <div class="gz-main">
+        <p class="gz-intro">{{ r.biography }}</p>
+        <h2>Fortunes</h2>
+        <app-sparkline [series]="series()" [years]="r.snapshotYears" />
+
+        <h2>Rulers</h2>
+        <ol class="gz-rulers">
+          @for (ru of r.rulers; track $index) {
+            <li><span>{{ ru.name }} {{ ru.epithet }}</span><span class="gz-dim">{{ ru.reign }}</span></li>
+          }
+        </ol>
+
+        @if (r.wars.length) {
+          <h2>Wars</h2>
+          <ol class="gz-wars">
+            @for (x of r.wars; track $index) {
+              <li>
+                <span class="ev-year">{{ x.start }}</span>
+                <span>
+                  <strong>{{ x.name }}</strong>
+                  <span class="gz-dim">
+                    {{ x.attacker ? 'against' : 'defending against' }}
+                    <a [routerLink]="['/world', world().seed, 'realm', x.enemy]">{{ realmName(x.enemy) }}</a>
+                    · {{ x.outcome }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ol>
+        }
+
+        <h2>In the chronicle</h2>
+        <ol class="gz-events">
+          @for (e of r.events; track $index) {
+            <li [class]="'ev ev-' + e.kind"><span class="ev-year">{{ e.year }}</span> <span>{{ e.text }}.</span></li>
+          }
+        </ol>
+      </div>
+
+      <aside class="gz-side">
+        <canvas #realmMap class="gz-locator" width="720" height="480" role="img" [attr.aria-label]="'Map of ' + r.state.fullName"></canvas>
+        <p class="gz-dim gz-cap-note">{{ r.state.alive ? 'Its lands today.' : 'Its lands in the year before it fell.' }}</p>
+        <dl class="gz-facts">
+          <div><dt>Capital</dt><dd>
+            @if (r.capital) {
+              <a [routerLink]="['/world', world().seed, 'place', r.capital.id]">{{ r.capital.name }}</a>
+            }
+          </dd></div>
+          <div><dt>Area</dt><dd>{{ r.state.area * 25 | number: '1.0-0' }} km²</dd></div>
+          <div><dt>People</dt><dd>{{ r.state.population | number: '1.0-0' }}</dd></div>
+          <div><dt>Rulers</dt><dd>{{ r.rulers.length }}</dd></div>
+        </dl>
+        @if (r.towns.length) {
+          <h2>Cities &amp; towns</h2>
+          <ul class="gz-near">
+            @for (t of r.towns; track t.id) {
+              @if (t.rank !== 'village') {
+                <li>
+                  <a [routerLink]="['/world', world().seed, 'place', t.id]">{{ t.name }}</a>
+                  <span class="gz-dim">{{ t.rank }} · {{ t.population | number: '1.0-0' }}</span>
+                </li>
+              }
+            }
+          </ul>
+        }
+      </aside>
+    </div>
+  } @else {
+    <p class="gz-intro">No such realm is recorded in {{ world().name }}.</p>
+  }
+</main>

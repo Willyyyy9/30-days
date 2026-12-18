@@ -41,3 +41,9 @@ export function midSentence(text: string): string {
 export function theName(fullName: string): string {
   return fullName.startsWith('The ') ? `the ${fullName.slice(4)}` : `the ${fullName}`;
 }
+
+/** Compass direction of a vector in map space (y grows southwards). */
+export function compass(dx: number, dy: number): string {
+  const names = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+  return names[Math.round((Math.atan2(dy, dx) / (Math.PI * 2)) * 8 + 8) % 8];
+}

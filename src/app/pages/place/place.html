@@ -1,0 +1,81 @@
+<main class="world gz-page">
+  <nav class="crumbs">
+    <a [routerLink]="['/world', world().seed]">← {{ world().name }}</a>
+  </nav>
+  @if (place(); as p) {
+    <header class="gz-head">
+      <p class="gz-kicker">
+        {{ p.settlement.ruined !== undefined ? 'ruins' : p.settlement.rank }}
+        @if (p.settlement.capital) { · capital }
+        @if (p.settlement.nation >= 0) {
+          · <a [routerLink]="['/world', world().seed, 'realm', p.settlement.nation]">{{ realmName(p.settlement.nation) }}</a>
+        }
+      </p>
+      <h1 class="world-name">{{ p.settlement.name }}</h1>
+    </header>
+
+    <div class="gz-layout">
+      <div class="gz-main">
+        <p class="gz-intro">{{ p.intro }}</p>
+        @if (p.census.length > 1) {
+          <h2>People over the years</h2>
+          <app-sparkline [series]="series()" [years]="p.censusYears" />
+        }
+        @if (p.owners.length) {
+          <h2>Held by</h2>
+          <ol class="gz-owners">
+            @for (o of p.owners; track $index) {
+              <li>
+                <span class="ev-year">{{ o.from }}</span>
+                <a [routerLink]="['/world', world().seed, 'realm', o.realm]">{{ o.name }}</a>
+                <span class="gz-dim">{{ o.to === null ? 'to this day' : 'until ' + o.to }}</span>
+              </li>
+            }
+          </ol>
+        }
+        <h2>In the chronicle</h2>
+        @if (p.events.length) {
+          <ol class="gz-events">
+            @for (e of p.events; track $index) {
+              <li [class]="'ev ev-' + e.kind"><span class="ev-year">{{ e.year }}</span> <span>{{ e.text }}.</span></li>
+            }
+          </ol>
+        } @else {
+          <p class="gz-dim">The annals never mention it: a quiet place.</p>
+        }
+      </div>
+
+      <aside class="gz-side">
+        <canvas #locator class="gz-locator" width="600" height="420" role="img" [attr.aria-label]="'Map around ' + p.settlement.name"></canvas>
+        <dl class="gz-facts">
+          <div><dt>Population</dt><dd>{{ p.settlement.ruined !== undefined ? '—' : (p.settlement.population | number: '1.0-0') }}</dd></div>
+          <div><dt>Elevation</dt><dd>{{ p.elevation | number: '1.0-0' }} m</dd></div>
+          <div><dt>Mean temperature</dt><dd>{{ p.temperature | number: '1.0-0' }} °C</dd></div>
+          <div><dt>Land</dt><dd class="cap">{{ p.biome }}</dd></div>
+        </dl>
+        @if (p.features.length) {
+          <h2>Nearby</h2>
+          <ul class="gz-near">
+            @for (f of p.features; track f.item.name) {
+              <li>
+                <span>{{ f.item.name }}</span>
+                <span class="gz-dim">{{ f.item.kind }} · {{ f.direction === 'here' ? 'right here' : f.km + ' km ' + f.direction }}</span>
+              </li>
+            }
+          </ul>
+        }
+        <h2>Neighbours</h2>
+        <ul class="gz-near">
+          @for (n of p.neighbours; track n.item.id) {
+            <li>
+              <a [routerLink]="['/world', world().seed, 'place', n.item.id]">{{ n.item.name }}</a>
+              <span class="gz-dim">{{ n.item.rank }} · {{ n.km }} km {{ n.direction }}</span>
+            </li>
+          }
+        </ul>
+      </aside>
+    </div>
+  } @else {
+    <p class="gz-intro">No such place is recorded in {{ world().name }}.</p>
+  }
+</main>

@@ -3,6 +3,7 @@ import { Simplex2 } from './noise';
 import { generateWorld, normaliseSeed } from './world';
 import { worldAt } from './timeline';
 import { writeAnnals } from './annals';
+import { describePlace, describeRealm } from './places';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -400,5 +401,30 @@ describe('annals', () => {
       }
     }
     for (const r of a.realms) expect(r).toMatch(/^The .+ was founded/);
+  });
+});
+
+describe('gazetteer pages', () => {
+  it('describes every settlement and realm consistently', () => {
+    const w = generateWorld('moth', 240, 160);
+    const h = w.history;
+    expect(h.censuses.length).toBe(h.snapshots[0].length);
+    for (const s of w.settlements) {
+      const p = describePlace(w, s.id)!;
+      expect(p.intro).toContain(s.name);
+      expect(p.intro).not.toMatch(/undefined|NaN/);
+      expect(p.census.length).toBe(h.censuses.length);
+      if (s.founded !== undefined) expect(p.census[0]).toBe(0);
+      if (p.owners.length) expect(p.owners.at(-1)!.to).toBeNull();
+      expect(p.neighbours.length).toBeGreaterThan(0);
+    }
+    expect(describePlace(w, -5)).toBeNull();
+    for (const n of w.nations.list) {
+      const r = describeRealm(w, n.id)!;
+      expect(r.rulers.length).toBe(h.realms[n.id].rulers.length);
+      expect(r.population.length).toBe(r.snapshotYears.length);
+      for (const x of r.wars) expect(x.enemy).not.toBe(n.id);
+      for (const t of r.towns) expect(t.nation).toBe(n.id);
+    }
   });
 });
