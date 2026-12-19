@@ -65,6 +65,9 @@
           <div><dt>Area</dt><dd>{{ r.state.area * 25 | number: '1.0-0' }} km²</dd></div>
           <div><dt>People</dt><dd>{{ r.state.population | number: '1.0-0' }}</dd></div>
           <div><dt>Rulers</dt><dd>{{ r.rulers.length }}</dd></div>
+          @if (r.faith) {
+            <div class="gz-wide-fact"><dt>State faith</dt><dd>{{ r.faith }}</dd></div>
+          }
         </dl>
         @if (r.towns.length) {
           <h2>Cities &amp; towns</h2>

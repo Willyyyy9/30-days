@@ -122,7 +122,12 @@ export function describePlace(w: World, id: number): PlaceStory | null {
   if (peak > 0 && s.ruined === undefined && peak > s.population * 1.25) {
     parts.push(`It was greater in the year ${peakYear}, when some ${round(peak).toLocaleString('en')} lived there.`);
   }
-  if (s.culture >= 0) parts.push(`Its people are ${theName(w.cultures.list[s.culture].name)}.`);
+  const faith = w.religions?.faithOf[s.id] ?? -1;
+  if (s.culture >= 0) {
+    parts.push(
+      `Its people are ${theName(w.cultures.list[s.culture].name)}${faith >= 0 && s.ruined === undefined ? `, who follow ${w.religions.list[faith].name}` : ''}.`,
+    );
+  }
 
   return {
     settlement: s,
@@ -157,6 +162,8 @@ export interface RealmStory {
   capital: Settlement | null;
   culture: string | null;
   biography: string;
+  /** State faith name, if any. */
+  faith: string | null;
   rulers: (Ruler & { reign: string })[];
   wars: WarRecord[];
   towns: Settlement[];
@@ -199,6 +206,7 @@ export function describeRealm(w: World, id: number): RealmStory | null {
     capital: w.settlements.find((s) => s.id === n.capital) ?? null,
     culture: n.culture >= 0 ? w.cultures.list[n.culture].name : null,
     biography: writeAnnals(w).realms[id],
+    faith: w.religions?.stateFaith[id] >= 0 ? w.religions.list[w.religions.stateFaith[id]].name : null,
     rulers: st.rulers.map((r) => ({ ...r, reign: r.to === null && st.alive ? `${r.from}–` : `${r.from}–${r.to ?? h.years} (${years((r.to ?? h.years) - r.from)})` })),
     wars,
     towns: w.settlements.filter((s) => s.nation === id && s.ruined === undefined).sort((a, b) => b.population - a.population),

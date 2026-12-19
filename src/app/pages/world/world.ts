@@ -25,6 +25,7 @@ const MAX_ZOOM = 6;
 export const KM_PER_CELL = 5;
 import { WorldAt, worldAt } from '../../engine/timeline';
 import { writeAnnals } from '../../engine/annals';
+import { tenetLine } from '../../engine/religions';
 import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
@@ -49,6 +50,7 @@ export class WorldPage {
     { id: 'moisture', label: 'Rainfall' },
     { id: 'peoples', label: 'Peoples' },
     { id: 'political', label: 'Realms' },
+    { id: 'faiths', label: 'Faiths' },
   ];
   /** Rotation (deg) for the wind arrow, pointing the way the wind travels. */
   protected readonly windAngle = computed(() => {
@@ -181,6 +183,28 @@ export class WorldPage {
     return c;
   });
 
+  /** Faith per land cell, through each cell's district seat. */
+  protected readonly faithMap = computed(() => {
+    const w = this.world();
+    const seat = w.history.districts.seat;
+    const m = new Int16Array(seat.length).fill(-1);
+    for (let i = 0; i < m.length; i++) if (seat[i] >= 0) m[i] = w.religions.faithOf[seat[i]] ?? -1;
+    return m;
+  });
+  protected readonly faiths = computed(() => {
+    const w = this.world();
+    const total = w.religions.list.reduce((a, f) => a + f.adherents, 0) || 1;
+    return [...w.religions.list]
+      .sort((a, b) => b.adherents - a.adherents)
+      .map((f) => ({
+        ...f,
+        share: f.adherents / total,
+        tenetText: tenetLine(f),
+        parentName: f.parent >= 0 ? w.religions.list[f.parent].name : null,
+        originName: this.settlementName(f.origin),
+        realms: w.nations.list.filter((n) => w.religions.stateFaith[n.id] === f.id).map((n) => n.name),
+      }));
+  });
   protected readonly annals = computed(() => writeAnnals(this.world(), KM_PER_CELL));
   protected readonly chronicleView = signal<'annals' | 'ledger'>('annals');
 
@@ -383,6 +407,7 @@ export class WorldPage {
       else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
       else if (mode === 'political') paintNations(w.heightmap, { list: w.nations.list, map: at ? at.territory : w.history.territory }, img.data, lake);
       else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
+      else if (mode === 'faiths') paintNations(w.heightmap, { list: w.religions.list, map: this.faithMap() }, img.data, lake);
       else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
       bctx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true;
@@ -392,12 +417,12 @@ export class WorldPage {
       // Vector layers.
       const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
       if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawRoads(ctx, w.roads, RENDER_SCALE);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political') drawSettlements(ctx, settlements, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political' || mode === 'faiths') drawRoads(ctx, w.roads, RENDER_SCALE);
+      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political' || mode === 'faiths') drawSettlements(ctx, settlements, RENDER_SCALE);
       if (this.showLabels()) {
         const political = mode === 'political';
         const settled =
-          mode === 'atlas' || mode === 'relief' || mode === 'peoples' || political
+          mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'faiths' || political
             ? settlementLabels(settlements)
             : [];
         const realms = at

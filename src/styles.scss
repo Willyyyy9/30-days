@@ -329,3 +329,14 @@ button.link {
 .spark figcaption { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
 .spark-key { display: inline-flex; align-items: center; gap: 0.35rem; }
 .spark-key i { width: 0.8rem; height: 3px; display: inline-block; }
+
+/* Faiths */
+.faiths li.extinct { opacity: 0.55; }
+.faiths li.extinct strong { text-decoration: line-through; text-decoration-thickness: 1px; }
+.creation { margin: 0.6rem 0 1.2rem; padding: 0.9rem 1.2rem; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.3); }
+.creation p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.12rem; line-height: 1.6; }
+.creation footer { margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+.ev-faith .ev-text, .ev-schism .ev-text, .ev-conversion .ev-text { color: #5a3a78; }
+.gz-wide-fact { grid-column: 1 / -1; }
+.faiths strong, .gz-wide-fact dd { display: inline-block; }
+.faiths strong::first-letter, .gz-wide-fact dd::first-letter { text-transform: uppercase; }

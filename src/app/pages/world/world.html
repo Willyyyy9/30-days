@@ -24,7 +24,7 @@
     </label>
   </div>
 
-  <figure class="map-frame" [class.light-sea]="mode() === 'political'">
+  <figure class="map-frame" [class.light-sea]="mode() === 'political' || mode() === 'faiths'">
     <div
       #viewport
       class="map-viewport"
@@ -212,6 +212,41 @@
     </section>
   }
 
+  @if (mode() === 'faiths') {
+    <section class="peoples faiths" aria-label="Faiths">
+      <h2>Faiths of {{ world().name }}</h2>
+      <ul>
+        @for (f of faiths(); track f.id) {
+          <li [class.extinct]="f.places === 0">
+            <i [style.background]="rgb(f.color)"></i>
+            <div>
+              <strong>{{ f.name }}</strong>
+              <span class="p-way">
+                @if (f.places) {
+                  {{ f.share | percent: '1.0-0' }} of the people · {{ f.places }} places
+                } @else {
+                  extinct
+                }
+                · {{ f.kind === 'ancestral' ? 'ancestral faith' : f.kind === 'prophetic' ? 'founded ' + f.founded + ' by ' + f.founder + ' at ' + f.originName : 'broke away in ' + f.founded }}
+              </span>
+              <span class="p-shift">worships {{ f.deity }}, {{ f.title }} · holy site {{ f.holySite }}
+                @if (f.parentName) { · from {{ f.parentName }} }
+              </span>
+              @if (f.realms.length) {
+                <span class="p-shift">state faith of {{ f.realms.join(', ') }}</span>
+              }
+              <details class="realm-story">
+                <summary>beliefs &amp; myth</summary>
+                <p>{{ f.tenetText }}</p>
+                <p><em>{{ f.myth }}</em></p>
+              </details>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (mode() === 'peoples') {
     <section class="peoples" aria-label="Peoples">
       <h2>Peoples of {{ world().name }}</h2>
@@ -290,6 +325,12 @@
       {{ world().history.years }} years of {{ world().history.era }} ·
       {{ world().history.events.length }} recorded events
     </p>
+    @if (world().religions.creation.text) {
+      <blockquote class="creation">
+        <p>{{ world().religions.creation.text }}</p>
+        <footer>— the creation, as told by {{ world().religions.list[world().religions.creation.faith].name }}</footer>
+      </blockquote>
+    }
     <div class="chron-tabs" role="tablist" aria-label="Chronicle view">
       <button type="button" role="tab" [class.active]="chronicleView() === 'annals'" [attr.aria-selected]="chronicleView() === 'annals'" (click)="chronicleView.set('annals')">Annals</button>
       <button type="button" role="tab" [class.active]="chronicleView() === 'ledger'" [attr.aria-selected]="chronicleView() === 'ledger'" (click)="chronicleView.set('ledger')">Ledger</button>

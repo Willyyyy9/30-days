@@ -428,3 +428,31 @@ describe('gazetteer pages', () => {
     }
   });
 });
+
+describe('religions', () => {
+  it('founds, spreads and records faiths consistently', () => {
+    let prophets = 0;
+    for (const seed of ['salt harbour', 'moth', 'amber']) {
+      const w = generateWorld(seed, 240, 160);
+      const r = w.religions;
+      expect(r.list.length).toBeGreaterThanOrEqual(w.cultures.list.length);
+      expect(new Set(r.list.map((f) => f.name)).size).toBe(r.list.length);
+      for (const f of r.list) {
+        expect(f.tenets.length).toBe(3);
+        expect(f.myth).toContain(f.deity);
+        if (f.kind === 'schism') expect(f.parent).toBeGreaterThanOrEqual(0);
+        if (f.kind === 'prophetic') prophets++;
+      }
+      for (const s of w.settlements) {
+        const f = r.faithOf[s.id];
+        if (s.ruined !== undefined) expect(f).toBe(-1);
+        else expect(f).toBeLessThan(r.list.length);
+      }
+      const total = r.list.reduce((a, f) => a + f.places, 0);
+      expect(total).toBe(w.settlements.filter((s) => r.faithOf[s.id] >= 0).length);
+      expect(r.creation.text.length).toBeGreaterThan(100);
+      for (let i = 1; i < w.history.events.length; i++) expect(w.history.events[i].year).toBeGreaterThanOrEqual(w.history.events[i - 1].year);
+    }
+    expect(prophets).toBeGreaterThan(0);
+  });
+});

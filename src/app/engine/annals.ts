@@ -141,6 +141,13 @@ export function writeAnnals(w: World, kmPerCell = 5): Annals {
     else if (famines > 1) out.push(`Hunger returned ${count(famines)} times.`);
     const revs = k('revolution').length;
     if (revs) out.push(revs === 1 ? 'A revolution remade an old crown.' : `${capitalise(count(revs))} revolutions remade old crowns.`);
+    const prophets = k('faith').filter((e) => e.text.startsWith('The prophet'));
+    if (prophets.length && out.length < 3) {
+      const m = /^The prophet (\S+(?: \S+)?) began to preach (.+) in (.+)$/.exec(prophets[0].text);
+      if (m) out.push(`In ${m[3]} the prophet ${m[1]} preached ${m[2]}.`);
+    }
+    const schisms = k('schism').length;
+    if (schisms && out.length < 3) out.push('A schism divided the faithful.');
     const golden = k('golden-age').map((e) => name(e.realms[0]));
     if (golden.length && out.length < 3) out.push(`${list([...new Set(golden)])} knew a golden age.`);
     if (!out.length) out.push('A quiet age, remembered for little but the turning of the seasons.');

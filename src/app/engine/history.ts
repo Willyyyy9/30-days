@@ -34,7 +34,10 @@ export type EventKind =
   | 'ruin'
   | 'foundation'
   | 'revolution'
-  | 'proclamation';
+  | 'proclamation'
+  | 'faith'
+  | 'schism'
+  | 'conversion';
 
 export interface HistoryEvent {
   year: number;

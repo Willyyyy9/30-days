@@ -565,3 +565,21 @@ change of government titles.
 - Test: gazetteer spec over every settlement and realm of a world. 35/35 tests pass, build green; checked place, realm and direct deep-link loads plus phone width (no horizontal scroll), no console errors.
 
 **Next (Day 18)**: Religions and myths: faiths that rise from cultures, spread along roads, schism, with a creation myth written from the world's own geography.
+
+## Day 18 — 2026-12-19
+
+**Done (religions and myths)**
+- New `engine/religions.ts`, run after the political history with its own random stream:
+  - **Ancestral faiths**, one per people, each with a god named in the people's dialect, an epithet suited to their way of life (seafarers' Lord of the Deep, herders' Wind Shepherd, highland Sky Father...), a holy site chosen from nearby named features (peaks for highlanders, rivers for river farmers, seas for seafarers), three tenets (always a pilgrimage to the holy site) and a short myth.
+  - **Prophets**: one or two prophetic faiths rise in great cities between years 40 and 230, carried by first disciples to neighbouring towns, with zeal that burns hottest in the first decades.
+  - **Schisms**: after year 100 a faith that spans realms can lose one whose capital holds it; the breakaway church takes that realm's towns.
+  - **Spread** every decade along roads and sea lanes, weighted by census population and zeal, with the realm's state faith (the capital's faith) pulling its towns and capitals resisting change. Realms "embrace" new faiths, and extinct faiths are noted. All of it lands in the chronicle and annals (century summaries mention prophets and schisms).
+  - **Creation myth**: one of three story shapes told by the most widespread faith, built from the world's own largest sea, highest peak, longest river and greatest landmass.
+- UI: new Faiths map mode (lands coloured by the faith of each district), a faiths panel (share, places, founder, deity, holy site, parent church, state faith of which realms, beliefs and myth fold-out, extinct faiths struck through), the creation myth as a quotation at the head of the chronicle, faith colours in the ledger, faith in place intros and state faith on realm pages.
+- `paintNations` now takes any per-cell colouring, reused for faiths.
+- Test: religions spec over three seeds. 36/36 tests pass, build green; checked in the browser with no console errors. Generation stays around one second.
+
+**Decisions**
+- Faiths simulate on the decade censuses rather than inside the yearly political loop, so they never change the political history already generated for a seed.
+
+**Next (Day 19)**: Heraldry: a procedural coat of arms for every realm (tinctures, divisions, charges drawn from its land and faith) shown on realm pages, the realm list and the map.

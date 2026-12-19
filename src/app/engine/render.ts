@@ -6,9 +6,8 @@ import { Hydrology } from './hydrology';
 import { Settlement } from './settlements';
 import { Roads } from './roads';
 import { Cultures } from './cultures';
-import { Nations } from './nations';
 
-export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture' | 'peoples' | 'political';
+export type MapMode = 'atlas' | 'relief' | 'temperature' | 'moisture' | 'peoples' | 'political' | 'faiths';
 
 type Stop = readonly [number, number, number, number];
 
@@ -334,7 +333,13 @@ export function paintCultures(map: Heightmap, cultures: Cultures, out: Uint8Clam
 }
 
 /** Political map: flat realm colours, a thick dashed border between realms, inked coast. */
-export function paintNations(map: Heightmap, nations: Nations, out: Uint8ClampedArray, lake?: Uint8Array): void {
+/** Anything that colours land by an owner id per cell: realms, faiths. */
+export interface Colouring {
+  list: readonly { color: readonly [number, number, number] }[];
+  map: Int16Array;
+}
+
+export function paintNations(map: Heightmap, nations: Colouring, out: Uint8ClampedArray, lake?: Uint8Array): void {
   const { width, height, data, seaLevel } = map;
   const nm = nations.map;
   for (let y = 0; y < height; y++) {
