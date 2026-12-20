@@ -26,11 +26,13 @@ export const KM_PER_CELL = 5;
 import { WorldAt, worldAt } from '../../engine/timeline';
 import { writeAnnals } from '../../engine/annals';
 import { tenetLine } from '../../engine/religions';
+import { ArmsView } from '../../ui/arms';
+import { drawArmsCanvas } from '../../engine/heraldry';
 import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
   selector: 'app-world',
-  imports: [RouterLink, PercentPipe, DecimalPipe],
+  imports: [RouterLink, PercentPipe, DecimalPipe, ArmsView],
   templateUrl: './world.html',
 })
 export class WorldPage {
@@ -434,6 +436,20 @@ export class WorldPage {
               .filter((r) => r.alive && r.area > 60)
               .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
           : [];
+        // Great realms fly their arms above their names.
+        const shields: Box[] = [];
+        if (political) {
+          const sw = 9 * RENDER_SCALE;
+          for (const r of realms) {
+            if (r.size < 400) continue;
+            const id = w.nations.list.findIndex((n) => n.name === r.name);
+            if (id < 0) continue;
+            const cx = r.x * RENDER_SCALE;
+            const cy = (r.y - 7) * RENDER_SCALE;
+            drawArmsCanvas(ctx, w.arms[id], cx, cy, sw);
+            shields.push({ x0: cx - sw / 2, y0: cy - sw * 0.6, x1: cx + sw / 2, y1: cy + sw * 0.6 });
+          }
+        }
         const natural = political
           ? w.names.features.filter((f) => f.kind !== 'landmass' && f.kind !== 'island')
           : w.names.features;
@@ -453,7 +469,7 @@ export class WorldPage {
           );
         }
         const markers = settled.length ? markerBoxes(settlements, w.names.features, RENDER_SCALE) : markerBoxes([], w.names.features, RENDER_SCALE);
-        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE, [...reserved, ...markers]);
+        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE, [...reserved, ...markers, ...shields]);
       }
     });
   }

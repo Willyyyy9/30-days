@@ -7,11 +7,12 @@ import { describeRealm } from '../../engine/places';
 import { drawRealmMap } from '../../engine/locator';
 import { territoryAt } from '../../engine/history';
 import { Sparkline } from '../../ui/sparkline';
+import { ArmsView } from '../../ui/arms';
 
 /** Gazetteer page for one realm: biography, map, rulers, wars, towns and fortunes. */
 @Component({
   selector: 'app-realm',
-  imports: [RouterLink, DecimalPipe, Sparkline],
+  imports: [RouterLink, DecimalPipe, Sparkline, ArmsView],
   templateUrl: './realm.html',
 })
 export class RealmPage {

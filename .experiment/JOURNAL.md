@@ -583,3 +583,14 @@ change of government titles.
 - Faiths simulate on the decade censuses rather than inside the yearly political loop, so they never change the political history already generated for a seed.
 
 **Next (Day 19)**: Heraldry: a procedural coat of arms for every realm (tinctures, divisions, charges drawn from its land and faith) shown on realm pages, the realm list and the map.
+
+## Day 19 — 2026-12-20
+
+**Done (heraldry)**
+- New `engine/heraldry.ts`: a coat of arms for every realm, seeded per realm and drawn from its people's way of life (lymphads and fish for seafarers, mounts and towers for highlanders, garbs for farmers, trees for forest peoples, suns and crescents for nomads, horseshoes for herders) with crowns for kingdoms, empires, principalities and duchies.
+- Three designs: a single charge on a plain field; a divided field (per pale, per fess, per bend, quarterly) with the charge counterchanged; or an ordinary (chevron, fess, cross, saltire, bend, pale), chevrons and fesses often between three small charges. The rule of tincture always holds (metal on colour or colour on metal), no two realms share a blazon, and each coat gets a proper blazon, e.g. "Per pale Azure and Or, a tower counterchanged".
+- One layer model (`armsLayers`: field, division, ordinary, charges with clip paths for counterchanging) feeds both renderers: an SVG component (`ui/arms.ts`, unique clip ids, soft shading, inked outline) and `drawArmsCanvas` with Path2D.
+- Shown on the realm list and fallen realms (underlined in the realm's map colour), large on realm pages with the blazon under the title, small beside the realm on place pages, and on the Realms map above the names of great realms (their boxes are reserved so labels avoid them).
+- Test: heraldry spec over four seeds (distinct blazons, rule of tincture, blazon matches design, valid paths). 37/37 tests pass, build green; checked in the browser with no console errors.
+
+**Next (Day 20)**: Milestone M5: a polish pass over everything since M4 (faiths on the timeline, consistency of names and titles across pages, mobile layout of the new panels, performance check), then mark M5.

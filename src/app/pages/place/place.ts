@@ -6,11 +6,12 @@ import { WorldStore } from '../../world-store';
 import { describePlace } from '../../engine/places';
 import { drawLocator } from '../../engine/locator';
 import { Sparkline } from '../../ui/sparkline';
+import { ArmsView } from '../../ui/arms';
 
 /** Gazetteer page for one settlement: its story, owners, people over time and surroundings. */
 @Component({
   selector: 'app-place',
-  imports: [RouterLink, DecimalPipe, Sparkline],
+  imports: [RouterLink, DecimalPipe, Sparkline, ArmsView],
   templateUrl: './place.html',
 })
 export class PlacePage {

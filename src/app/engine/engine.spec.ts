@@ -4,6 +4,7 @@ import { generateWorld, normaliseSeed } from './world';
 import { worldAt } from './timeline';
 import { writeAnnals } from './annals';
 import { describePlace, describeRealm } from './places';
+import { armsLayers, blazonOf, TINCTURES } from './heraldry';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -454,5 +455,24 @@ describe('religions', () => {
       for (let i = 1; i < w.history.events.length; i++) expect(w.history.events[i].year).toBeGreaterThanOrEqual(w.history.events[i - 1].year);
     }
     expect(prophets).toBeGreaterThan(0);
+  });
+});
+
+describe('heraldry', () => {
+  it('gives every realm distinct arms that respect the rule of tincture', () => {
+    for (const seed of ['salt harbour', 'moth', 'amber', 'nine rivers']) {
+      const w = generateWorld(seed, 240, 160);
+      expect(w.arms.length).toBe(w.nations.list.length);
+      expect(new Set(w.arms.map((a) => a.blazon)).size).toBe(w.arms.length);
+      for (const a of w.arms) {
+        expect(a.blazon).toBe(blazonOf(a));
+        if (a.division !== 'plain') expect(TINCTURES[a.field[0]].metal).not.toBe(TINCTURES[a.field[1]].metal);
+        else if (a.ordinary !== 'none') expect(TINCTURES[a.field[0]].metal).not.toBe(TINCTURES[a.ordinaryTincture].metal);
+        else expect(TINCTURES[a.field[0]].metal).not.toBe(TINCTURES[a.chargeTincture].metal);
+        const layers = armsLayers(a);
+        expect(layers.length).toBeGreaterThan(1);
+        for (const l of layers) expect(l.d).not.toMatch(/NaN|undefined/);
+      }
+    }
   });
 });

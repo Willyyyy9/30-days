@@ -171,7 +171,7 @@
       <ul>
         @for (r of realmsShown(); track r.id) {
           <li>
-            <i [style.background]="rgb(r.color)"></i>
+            <app-arms class="realm-arms" [style.border-bottom-color]="rgb(r.color)" [arms]="world().arms[r.id]" [size]="34" />
             <div>
               <strong><a class="gz-link" [routerLink]="['/world', world().seed, 'realm', r.id]">{{ r.fullName }}</a></strong>
               <span class="p-way">
@@ -197,7 +197,7 @@
         <ul class="fallen">
           @for (r of fallen(); track r.id) {
             <li>
-              <i [style.background]="rgb(r.color)"></i>
+              <app-arms class="realm-arms" [style.border-bottom-color]="rgb(r.color)" [arms]="world().arms[r.id]" [size]="34" />
               <div>
                 <strong><a class="gz-link" [routerLink]="['/world', world().seed, 'realm', r.id]">{{ r.fullName }}</a></strong><span class="p-shift">{{ r.fate }}</span>
                 <details class="realm-story">

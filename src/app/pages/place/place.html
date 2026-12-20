@@ -8,7 +8,8 @@
         {{ p.settlement.ruined !== undefined ? 'ruins' : p.settlement.rank }}
         @if (p.settlement.capital) { · capital }
         @if (p.settlement.nation >= 0) {
-          · <a [routerLink]="['/world', world().seed, 'realm', p.settlement.nation]">{{ realmName(p.settlement.nation) }}</a>
+          · <app-arms [arms]="world().arms[p.settlement.nation]" [size]="16" />
+          <a [routerLink]="['/world', world().seed, 'realm', p.settlement.nation]">{{ realmName(p.settlement.nation) }}</a>
         }
       </p>
       <h1 class="world-name">{{ p.settlement.name }}</h1>

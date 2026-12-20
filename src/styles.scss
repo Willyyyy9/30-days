@@ -340,3 +340,12 @@ button.link {
 .gz-wide-fact { grid-column: 1 / -1; }
 .faiths strong, .gz-wide-fact dd { display: inline-block; }
 .faiths strong::first-letter, .gz-wide-fact dd::first-letter { text-transform: uppercase; }
+
+/* Heraldry */
+.arms { display: block; flex: none; filter: drop-shadow(0 1px 1.5px rgba(40, 25, 10, 0.35)); }
+.realm-arms { flex: none; margin-top: 0.1rem; padding-bottom: 3px; border-bottom: 4px solid transparent; }
+.swatch-inline { display: inline-block; width: 0.7rem; height: 0.7rem; border: 1px solid var(--ink-soft); margin-right: 0.4rem; vertical-align: 0.05em; }
+.gz-head-arms { display: flex; gap: 1.4rem; align-items: center; }
+.gz-blazon { margin: 0.2rem 0 0; font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 1.05rem; }
+.gz-kicker app-arms { display: inline-block; }
+@media (max-width: 560px) { .gz-head-arms { gap: 0.9rem; } .gz-arms svg { width: 70px; height: 84px; } }

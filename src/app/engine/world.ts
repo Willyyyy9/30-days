@@ -8,6 +8,7 @@ import { Cultures, generateCultures } from './cultures';
 import { Nations, generateNations } from './nations';
 import { History, simulateHistory } from './history';
 import { Religions, spreadFaiths } from './religions';
+import { Arms, allArms } from './heraldry';
 import { Climate, ClimateStats, climateStats, generateClimate } from './climate';
 import { Heightmap, TerrainStats, generateHeightmap, terrainStats } from './terrain';
 
@@ -30,6 +31,8 @@ export interface World {
   nations: Nations;
   history: History;
   religions: Religions;
+  /** Coat of arms per realm id. */
+  arms: Arms[];
 }
 
 /** Normalises user input into a canonical seed (case- and whitespace-insensitive). */
@@ -79,8 +82,10 @@ export function generateWorld(rawSeed: string, width = WORLD_WIDTH, height = WOR
     nations,
     history: undefined as unknown as History,
     religions: undefined as unknown as Religions,
+    arms: [],
   };
   world.history = simulateHistory(rng.fork('history'), world);
   world.religions = spreadFaiths(rng.fork('faiths'), world);
+  world.arms = allArms(world);
   return world;
 }

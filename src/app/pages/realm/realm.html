@@ -3,7 +3,9 @@
     <a [routerLink]="['/world', world().seed]">← {{ world().name }}</a>
   </nav>
   @if (realm(); as r) {
-    <header class="gz-head">
+    <header class="gz-head gz-head-arms">
+      <app-arms class="gz-arms" [arms]="world().arms[r.id]" [size]="110" />
+      <div>
       <p class="gz-kicker">
         <i class="gz-swatch" [style.background]="color()"></i>
         {{ r.state.government }}
@@ -11,6 +13,8 @@
         @if (!r.state.alive) { · fallen }
       </p>
       <h1 class="world-name" [class.gz-fallen]="!r.state.alive">{{ r.state.fullName }}</h1>
+      <p class="gz-blazon">{{ world().arms[r.id].blazon }}.</p>
+      </div>
     </header>
 
     <div class="gz-layout">
