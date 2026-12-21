@@ -70,7 +70,7 @@ export class WorldPage {
   /** The world as it stood in the scrubbed year (political mode only). */
   protected readonly at = computed<WorldAt | null>(() => {
     const y = this.year();
-    return y === null || this.mode() !== 'political' ? null : worldAt(this.world(), y);
+    return y === null || (this.mode() !== 'political' && this.mode() !== 'faiths') ? null : worldAt(this.world(), y);
   });
   protected readonly shownYear = computed(() => this.year() ?? this.world().history.years);
 
@@ -188,9 +188,15 @@ export class WorldPage {
   /** Faith per land cell, through each cell's district seat. */
   protected readonly faithMap = computed(() => {
     const w = this.world();
+    const y = this.at()?.year;
+    // While scrubbing, use the last decade's record at or before the year.
+    let faithOf = w.religions.faithOf;
+    if (y !== undefined) {
+      for (const t of w.religions.timeline) if (t.year <= y) faithOf = t.faith;
+    }
     const seat = w.history.districts.seat;
     const m = new Int16Array(seat.length).fill(-1);
-    for (let i = 0; i < m.length; i++) if (seat[i] >= 0) m[i] = w.religions.faithOf[seat[i]] ?? -1;
+    for (let i = 0; i < m.length; i++) if (seat[i] >= 0) m[i] = faithOf[seat[i]] ?? -1;
     return m;
   });
   protected readonly faiths = computed(() => {

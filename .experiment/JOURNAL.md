@@ -49,7 +49,7 @@ have causes rooted in the geography, and an ambient soundtrack generated from th
 | 17 | Gazetteer: page per city/nation/river with facts, history excerpts and a locator map |
 | 18 | Religions/myths: pantheon generator tied to geography (sea gods for coastal peoples…) |
 | 19 | Heraldry: procedural coats of arms and flags (SVG) per nation/city |
-| 20 | **M5 Living culture**: culture pages, flags on map, myths in chronicle |
+| 20 | **M5 Living culture**: culture pages, flags on map, myths in chronicle ✅ |
 | 21 | Generated ambient soundtrack per world (Web Audio, scales derived from culture) |
 | 22 | Performance: move generation into a Web Worker, progress UI, larger maps |
 | 23 | Shareable postcards: export map/page as PNG, Open Graph-style card |
@@ -594,3 +594,15 @@ change of government titles.
 - Test: heraldry spec over four seeds (distinct blazons, rule of tincture, blazon matches design, valid paths). 37/37 tests pass, build green; checked in the browser with no console errors.
 
 **Next (Day 20)**: Milestone M5: a polish pass over everything since M4 (faiths on the timeline, consistency of names and titles across pages, mobile layout of the new panels, performance check), then mark M5.
+
+## Day 20 — 2026-12-21
+
+**Done (people pages and polish) — MILESTONE M5 REACHED: living culture.** With culture pages today, M5's three parts are all in: culture pages, flags on the map (the heraldry of Day 19) and myths in the chronicle (the creation myth of Day 18).
+- New route `/world/:seed/people/:id` and `describePeople`: an intro (way of life, tongue, share of the land, places and people, hearth, realms ruled or lost, the faith most now follow against their ancestral one, how often they renamed conquered places), their tongue beside the common tongue word by word with sound-shifted words highlighted, the realms they rule with arms, the faiths of their towns, the renamings they made, a map of their lands and a list of their places.
+- Links everywhere: Peoples panel names, "ruled by the …" on the realm list and realm pages, and new People and Faith facts on place pages.
+- The timeline bar now also works in Faiths mode: scrubbing redraws faith territories from the decade records and settlements as they stood.
+- Performance: annals are cached per world (realm pages used to rewrite the whole annals each time). A world is ready in under a second in the browser and moving to a gazetteer page takes about 0.2 s.
+- `drawRealmMap` generalised to highlight any owner map (realms or peoples).
+- Checked every page at phone width (390 px): no horizontal scroll. Test: people spec. 38/38 tests pass, build green, no console errors.
+
+**Next (Day 21)**: Soundtrack: a generative ambient score per world with the Web Audio API (scale and mode from the world's climate and its tongue's sounds, instruments by map mode), muted by default with a single toggle.

@@ -71,7 +71,14 @@ export function drawLocator(canvas: HTMLCanvasElement, w: World, cx: number, cy:
 }
 
 /** The whole map with one realm in its colours and every other land in parchment. */
-export function drawRealmMap(canvas: HTMLCanvasElement, w: World, realm: number, territory: Int16Array): void {
+export function drawRealmMap(
+  canvas: HTMLCanvasElement,
+  w: World,
+  realm: number,
+  territory: Int16Array,
+  owners: readonly { id: number; color: readonly [number, number, number] }[] = w.nations.list,
+  markers: (s: { nation: number; culture: number }) => boolean = (s) => s.nation === realm,
+): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const { width, height } = w.heightmap;
@@ -81,7 +88,7 @@ export function drawRealmMap(canvas: HTMLCanvasElement, w: World, realm: number,
   const bctx = base.getContext('2d');
   if (!bctx) return;
   const img = bctx.createImageData(width, height);
-  const list = w.nations.list.map((n) => (n.id === realm ? n : { ...n, color: [224, 214, 192] as [number, number, number] }));
+  const list = owners.map((n) => (n.id === realm ? n : { ...n, color: [224, 214, 192] as [number, number, number] }));
   paintNations(w.heightmap, { list, map: territory }, img.data, w.hydrology.lake);
   bctx.putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true;
@@ -90,7 +97,7 @@ export function drawRealmMap(canvas: HTMLCanvasElement, w: World, realm: number,
   const S = canvas.width / width;
   drawSettlements(
     ctx,
-    w.settlements.filter((s) => s.nation === realm && s.rank !== 'village'),
+    w.settlements.filter((s) => markers(s) && s.rank !== 'village' && s.ruined === undefined),
     S,
     S * 0.9,
   );

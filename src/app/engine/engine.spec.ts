@@ -3,7 +3,7 @@ import { Simplex2 } from './noise';
 import { generateWorld, normaliseSeed } from './world';
 import { worldAt } from './timeline';
 import { writeAnnals } from './annals';
-import { describePlace, describeRealm } from './places';
+import { describePeople, describePlace, describeRealm } from './places';
 import { armsLayers, blazonOf, TINCTURES } from './heraldry';
 
 describe('Rng', () => {
@@ -474,5 +474,21 @@ describe('heraldry', () => {
         for (const l of layers) expect(l.d).not.toMatch(/NaN|undefined/);
       }
     }
+  });
+});
+
+describe('people pages', () => {
+  it('describes every people with their words, realms and faiths', () => {
+    const w = generateWorld('amber', 240, 160);
+    for (const c of w.cultures.list) {
+      const p = describePeople(w, c.id)!;
+      expect(p.intro).toContain(c.name);
+      expect(p.intro).not.toMatch(/undefined|NaN/);
+      expect(p.words.length).toBe(Object.keys(c.lexicon).length);
+      for (const s of p.places) expect(s.culture).toBe(c.id);
+      for (const r of p.realms) expect(w.nations.list[r.id].culture).toBe(c.id);
+      expect(p.faiths.reduce((a, f) => a + f.places, 0)).toBeLessThanOrEqual(p.places.length);
+    }
+    expect(describePeople(w, 99)).toBeNull();
   });
 });

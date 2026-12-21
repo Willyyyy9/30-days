@@ -349,3 +349,11 @@ button.link {
 .gz-blazon { margin: 0.2rem 0 0; font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 1.05rem; }
 .gz-kicker app-arms { display: inline-block; }
 @media (max-width: 560px) { .gz-head-arms { gap: 0.9rem; } .gz-arms svg { width: 70px; height: 84px; } }
+.gz-words { border-collapse: collapse; font-family: var(--serif); font-size: 1.02rem; width: 100%; max-width: 30rem; }
+.gz-words th { text-align: left; font-family: var(--sans, inherit); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 500; padding: 0.2rem 0; }
+.gz-words td { padding: 0.18rem 0; border-bottom: 1px dotted var(--paper-deep); }
+.gz-words td:first-child { color: var(--ink-soft); font-style: italic; }
+.gz-words tr.changed td:nth-child(2) { color: var(--accent); font-weight: 600; }
+.gz-inline { display: inline-flex; align-items: center; gap: 0.5rem; }
+.gz-cap-first { display: inline-block; }
+.gz-cap-first::first-letter { text-transform: uppercase; }

@@ -14,5 +14,9 @@ export const routes: Routes = [
     path: 'world/:seed/realm/:id',
     loadComponent: () => import('./pages/realm/realm').then((m) => m.RealmPage),
   },
+  {
+    path: 'world/:seed/people/:id',
+    loadComponent: () => import('./pages/people/people').then((m) => m.PeoplePage),
+  },
   { path: '**', redirectTo: '' },
 ];

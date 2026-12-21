@@ -115,7 +115,7 @@
     }
   </figure>
 
-  @if (mode() === 'political') {
+  @if (mode() === 'political' || mode() === 'faiths') {
     <section class="timeline" aria-label="Timeline">
       <div class="tl-controls">
         <button type="button" class="tl-play" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause' : 'Play the chronicle'">
@@ -145,7 +145,7 @@
           }
         </ol>
       } @else {
-        <p class="tl-hint">Drag the year or press play to watch borders shift across the chronicle.</p>
+        <p class="tl-hint">Drag the year or press play to watch {{ mode() === 'faiths' ? 'faiths spread' : 'borders shift' }} across the chronicle.</p>
       }
     </section>
   }
@@ -179,7 +179,7 @@
                 {{ r.population | number: '1.0-0' }} people
               </span>
               @if (r.culture >= 0) {
-                <span class="p-shift">ruled by the {{ cultureName(r.culture) }}</span>
+                <span class="p-shift">ruled by the <a class="gz-link" [routerLink]="['/world', world().seed, 'people', r.culture]">{{ cultureName(r.culture) }}</a></span>
               }
               @if (!at()) {
                 <span class="p-shift">reigning: {{ currentRuler(r.id) }}</span>
@@ -255,7 +255,7 @@
           <li>
             <i [style.background]="rgb(c.color)"></i>
             <div>
-              <strong>The {{ c.name }}</strong>
+              <strong><a class="gz-link" [routerLink]="['/world', world().seed, 'people', c.id]">The {{ c.name }}</a></strong>
               <span class="p-way">{{ c.way }} · {{ c.share | percent: '1.0-0' }} of the land ·
                 {{ c.settlements }} settlements · {{ c.population | number: '1.0-0' }} people</span>
               <span class="p-words">{{ sampleWords(c.lexicon) }}</span>

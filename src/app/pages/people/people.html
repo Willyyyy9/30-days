@@ -1,0 +1,86 @@
+<main class="world gz-page">
+  <nav class="crumbs">
+    <a [routerLink]="['/world', world().seed]">← {{ world().name }}</a>
+  </nav>
+  @if (people(); as p) {
+    <header class="gz-head">
+      <p class="gz-kicker"><i class="gz-swatch" [style.background]="color()"></i> a people · {{ p.way }}</p>
+      <h1 class="world-name">The {{ p.name }}</h1>
+    </header>
+
+    <div class="gz-layout">
+      <div class="gz-main">
+        <p class="gz-intro">{{ p.intro }}</p>
+
+        <h2>Their tongue: {{ p.tongue }}</h2>
+        <p class="gz-dim">Sound changes from the common tongue: {{ p.shifts.join('; ') }}.</p>
+        <table class="gz-words">
+          <thead><tr><th>meaning</th><th>{{ p.tongue }}</th><th>common tongue</th></tr></thead>
+          <tbody>
+            @for (x of p.words; track x.meaning) {
+              <tr [class.changed]="x.theirs !== x.common"><td>{{ x.meaning }}</td><td>{{ x.theirs }}</td><td>{{ x.common }}</td></tr>
+            }
+          </tbody>
+        </table>
+
+        @if (p.realms.length) {
+          <h2>Realms</h2>
+          <ul class="gz-near">
+            @for (r of p.realms; track r.id) {
+              <li>
+                <span class="gz-inline">
+                  <app-arms [arms]="world().arms[r.id]" [size]="18" />
+                  <a [routerLink]="['/world', world().seed, 'realm', r.id]">{{ r.name }}</a>
+                </span>
+                <span class="gz-dim">{{ r.alive ? 'stands' : 'fallen' }}</span>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (p.faiths.length) {
+          <h2>Faiths</h2>
+          <ul class="gz-near">
+            @for (f of p.faiths; track f.id) {
+              <li><span class="gz-cap-first">{{ f.name }}</span><span class="gz-dim">{{ f.places }} {{ f.places === 1 ? "place" : "places" }}</span></li>
+            }
+          </ul>
+        }
+
+        @if (p.renamings.length) {
+          <h2>Names they gave</h2>
+          <ol class="gz-events">
+            @for (e of p.renamings; track $index) {
+              <li class="ev ev-rename"><span class="ev-year">{{ e.year }}</span> <span>{{ e.text }}.</span></li>
+            }
+          </ol>
+        }
+      </div>
+
+      <aside class="gz-side">
+        <canvas #peopleMap class="gz-locator" width="720" height="480" role="img" [attr.aria-label]="'Lands of the ' + p.name"></canvas>
+        <p class="gz-dim gz-cap-note">The lands where their tongue is spoken.</p>
+        <dl class="gz-facts">
+          <div><dt>People</dt><dd>{{ p.population | number: '1.0-0' }}</dd></div>
+          <div><dt>Places</dt><dd>{{ p.places.length }}</dd></div>
+          @if (p.hearth) {
+            <div class="gz-wide-fact"><dt>Hearth</dt><dd><a [routerLink]="['/world', world().seed, 'place', p.hearth.id]">{{ p.hearth.name }}</a></dd></div>
+          }
+        </dl>
+        <h2>Their places</h2>
+        <ul class="gz-near">
+          @for (t of p.places; track t.id) {
+            @if (t.rank !== 'village') {
+              <li>
+                <a [routerLink]="['/world', world().seed, 'place', t.id]">{{ t.name }}</a>
+                <span class="gz-dim">{{ t.rank }} · {{ t.population | number: '1.0-0' }}</span>
+              </li>
+            }
+          }
+        </ul>
+      </aside>
+    </div>
+  } @else {
+    <p class="gz-intro">No such people is recorded in {{ world().name }}.</p>
+  }
+</main>

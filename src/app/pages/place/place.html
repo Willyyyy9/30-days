@@ -53,6 +53,12 @@
           <div><dt>Elevation</dt><dd>{{ p.elevation | number: '1.0-0' }} m</dd></div>
           <div><dt>Mean temperature</dt><dd>{{ p.temperature | number: '1.0-0' }} °C</dd></div>
           <div><dt>Land</dt><dd class="cap">{{ p.biome }}</dd></div>
+          @if (p.settlement.culture >= 0) {
+            <div><dt>People</dt><dd><a [routerLink]="['/world', world().seed, 'people', p.settlement.culture]">{{ world().cultures.list[p.settlement.culture].name }}</a></dd></div>
+          }
+          @if (world().religions.faithOf[p.settlement.id] >= 0) {
+            <div class="gz-wide-fact"><dt>Faith</dt><dd>{{ world().religions.list[world().religions.faithOf[p.settlement.id]].name }}</dd></div>
+          }
         </dl>
         @if (p.features.length) {
           <h2>Nearby</h2>

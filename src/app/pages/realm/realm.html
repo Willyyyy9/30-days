@@ -9,7 +9,7 @@
       <p class="gz-kicker">
         <i class="gz-swatch" [style.background]="color()"></i>
         {{ r.state.government }}
-        @if (r.culture) { · ruled by the {{ r.culture }} }
+        @if (r.culture) { · ruled by the <a [routerLink]="['/world', world().seed, 'people', world().nations.list[r.id].culture]">{{ r.culture }}</a> }
         @if (!r.state.alive) { · fallen }
       </p>
       <h1 class="world-name" [class.gz-fallen]="!r.state.alive">{{ r.state.fullName }}</h1>

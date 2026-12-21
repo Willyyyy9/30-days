@@ -34,7 +34,19 @@ const MAX_SENTENCES = 5;
  * what defined each age, and flowing paragraphs whose sentences are linked by
  * varied time phrases. Deterministic per world.
  */
+const annalsCache = new WeakMap<World, Annals>();
+
+/** Cached per world: annals are needed by the atlas and by every realm page. */
 export function writeAnnals(w: World, kmPerCell = 5): Annals {
+  let a = annalsCache.get(w);
+  if (!a) {
+    a = composeAnnals(w, kmPerCell);
+    annalsCache.set(w, a);
+  }
+  return a;
+}
+
+function composeAnnals(w: World, kmPerCell: number): Annals {
   const h = w.history;
   const rng = new Rng(`annals:${w.seed}`);
   const name = (id: number): string => w.nations.list[id]?.name ?? 'a forgotten realm';

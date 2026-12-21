@@ -226,3 +226,84 @@ function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+
+export interface PeopleStory {
+  id: number;
+  name: string;
+  tongue: string;
+  way: string;
+  color: readonly [number, number, number];
+  intro: string;
+  hearth: Settlement | null;
+  /** Their words beside the world tongue's. */
+  words: { meaning: string; theirs: string; common: string }[];
+  shifts: string[];
+  realms: { id: number; name: string; alive: boolean }[];
+  /** Faiths held in their towns, largest first. */
+  faiths: { id: number; name: string; places: number }[];
+  places: Settlement[];
+  population: number;
+  /** Places they renamed in their own tongue. */
+  renamings: HistoryEvent[];
+}
+
+/** Everything the page of one people says, or null for an unknown id. */
+export function describePeople(w: World, id: number): PeopleStory | null {
+  const c = w.cultures.list[id];
+  if (!c) return null;
+  const h = w.history;
+  const places = w.settlements.filter((s) => s.culture === id && s.ruined === undefined).sort((a, b) => b.population - a.population);
+  const hearth = w.settlements[c.hearth] ?? null;
+  const common = w.names.language.lexicon as Record<string, string>;
+  const words = Object.entries(c.lexicon).map(([meaning, theirs]) => ({ meaning, theirs, common: common[meaning] ?? '' }));
+  const realms = w.nations.list
+    .filter((n) => n.culture === id)
+    .map((n) => ({ id: n.id, name: h.realms[n.id].fullName, alive: h.realms[n.id].alive }));
+  const counts = new Map<number, number>();
+  for (const s of places) {
+    const f = w.religions.faithOf[s.id];
+    if (f >= 0) counts.set(f, (counts.get(f) ?? 0) + 1);
+  }
+  const faiths = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([f, n]) => ({ id: f, name: w.religions.list[f].name, places: n }));
+  const population = places.reduce((a, s) => a + s.population, 0);
+  const renamings = h.events.filter((e) => e.kind === 'rename' && e.text.startsWith(`The ${c.name} renamed`));
+
+  const parts: string[] = [];
+  parts.push(
+    `The ${c.name} are ${c.way} who speak ${c.tongue}. They hold ${Math.round(c.share * 100)}% of the land, in ${places.length === 1 ? 'one place' : `${places.length} places`} home to some ${(Math.round(population / 1000) * 1000).toLocaleString('en')} people.`,
+  );
+  if (hearth) parts.push(`Their hearth, where the tongue was first spoken, is ${hearth.name}.`);
+  const living = realms.filter((r) => r.alive);
+  if (living.length) parts.push(`They rule ${living.map((r) => theName(r.name)).join(' and ')}.`);
+  else if (realms.length) parts.push(`The realms they once ruled have all fallen.`);
+  else parts.push('They have never ruled a realm of their own.');
+  if (faiths.length) {
+    const main = faiths[0];
+    const ancestral = w.religions.list.find((f) => f.kind === 'ancestral' && f.culture === id);
+    parts.push(
+      ancestral && main.id !== ancestral.id
+        ? `Most now follow ${main.name}, though their ancestors kept ${ancestral.name}.`
+        : `Most follow ${main.name}.`,
+    );
+  }
+  if (renamings.length) parts.push(`Wherever they conquered they renamed places in their own tongue, ${renamings.length === 1 ? 'once' : `${renamings.length} times`} in all.`);
+
+  return {
+    id,
+    name: c.name,
+    tongue: c.tongue,
+    way: c.way,
+    color: c.color,
+    intro: parts.join(' '),
+    hearth,
+    words,
+    shifts: c.shifts.map((s) => s.label),
+    realms,
+    faiths,
+    places,
+    population,
+    renamings,
+  };
+}
