@@ -357,3 +357,11 @@ button.link {
 .gz-inline { display: inline-flex; align-items: center; gap: 0.5rem; }
 .gz-cap-first { display: inline-block; }
 .gz-cap-first::first-letter { text-transform: uppercase; }
+
+/* Soundtrack */
+.sound-toggle {
+  margin-left: 0.8rem; background: transparent; border: 1px solid var(--ink-soft); color: var(--ink-soft);
+  padding: 0.3rem 0.75rem; font-size: 0.85rem; cursor: pointer; border-radius: 999px;
+}
+.sound-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.music-line { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: -0.4rem 0 0.6rem; }

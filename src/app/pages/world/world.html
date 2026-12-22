@@ -4,6 +4,9 @@
   <p class="seed-line">
     seed: <code>{{ world().seed }}</code> · in the {{ world().names.language.name }} tongue
   </p>
+  @if (sound.playing()) {
+    <p class="music-line">playing the music of {{ world().name }}, in {{ score().description }}</p>
+  }
 
   <div class="map-toolbar" role="radiogroup" aria-label="Map mode">
     @for (m of modes; track m.id) {
@@ -22,6 +25,16 @@
       <input type="checkbox" [checked]="showLabels()" (change)="showLabels.set(!showLabels())" />
       names
     </label>
+    <button
+      type="button"
+      class="sound-toggle"
+      [class.on]="sound.playing()"
+      [attr.aria-pressed]="sound.playing()"
+      [title]="'The music of ' + world().name + ': ' + score().description"
+      (click)="sound.toggle()"
+    >
+      {{ sound.playing() ? '♪ music on' : '♪ music' }}
+    </button>
   </div>
 
   <figure class="map-frame" [class.light-sea]="mode() === 'political' || mode() === 'faiths'">

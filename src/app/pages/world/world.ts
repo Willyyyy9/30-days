@@ -28,6 +28,8 @@ import { writeAnnals } from '../../engine/annals';
 import { tenetLine } from '../../engine/religions';
 import { ArmsView } from '../../ui/arms';
 import { drawArmsCanvas } from '../../engine/heraldry';
+import { composeScore } from '../../engine/music';
+import { Soundtrack } from '../../ui/soundtrack';
 import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
 
 @Component({
@@ -43,6 +45,8 @@ export class WorldPage {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('map');
 
   private readonly store = inject(WorldStore);
+  protected readonly sound = inject(Soundtrack);
+  protected readonly score = computed(() => composeScore(this.world()));
   protected readonly world = computed(() => this.store.get(this.seed()));
   protected readonly mode = signal<MapMode>('atlas');
   protected readonly modes: { id: MapMode; label: string }[] = [
@@ -386,7 +390,15 @@ export class WorldPage {
       this.stop();
       this.year.set(null);
     });
-    inject(DestroyRef).onDestroy(() => this.stop());
+    inject(DestroyRef).onDestroy(() => {
+      this.stop();
+      this.sound.stop();
+    });
+    effect(() => this.sound.load(this.score(), this.world().seed));
+    effect(() => {
+      const m = this.mode();
+      this.sound.setTimbre(m === 'political' ? 'march' : m === 'faiths' ? 'bells' : m === 'peoples' ? 'flute' : 'harp');
+    });
     document.fonts?.ready.then(() => this.fontsReady.update((v) => v + 1));
     effect(() => {
       const w = this.world();

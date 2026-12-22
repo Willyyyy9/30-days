@@ -4,6 +4,7 @@ import { generateWorld, normaliseSeed } from './world';
 import { worldAt } from './timeline';
 import { writeAnnals } from './annals';
 import { describePeople, describePlace, describeRealm } from './places';
+import { MODES, composeScore, degreeToMidi, melody } from './music';
 import { armsLayers, blazonOf, TINCTURES } from './heraldry';
 
 describe('Rng', () => {
@@ -490,5 +491,31 @@ describe('people pages', () => {
       expect(p.faiths.reduce((a, f) => a + f.places, 0)).toBeLessThanOrEqual(p.places.length);
     }
     expect(describePeople(w, 99)).toBeNull();
+  });
+});
+
+describe('music', () => {
+  it('composes a deterministic, playable score from each world', () => {
+    for (const seed of ['salt harbour', 'moth', 'amber']) {
+      const w = generateWorld(seed, 240, 160);
+      const s = composeScore(w);
+      expect(composeScore(w)).toEqual(s);
+      expect(MODES[s.mode]).toEqual(s.steps);
+      expect(s.tempo).toBeGreaterThan(40);
+      expect(s.tempo).toBeLessThan(120);
+      expect(s.motif.length).toBeGreaterThanOrEqual(3);
+      expect(degreeToMidi(s, s.steps.length)).toBe(s.root + 12);
+      const gen = melody(s, new Rng('t'));
+      let beats = 0;
+      for (let i = 0; i < 200; i++) {
+        const n = gen.next().value!;
+        expect(n.beats).toBeGreaterThan(0);
+        const midi = degreeToMidi(s, n.degree, 1);
+        expect(midi).toBeGreaterThan(40);
+        expect(midi).toBeLessThan(100);
+        beats += n.beats;
+      }
+      expect(beats).toBeGreaterThan(150);
+    }
   });
 });

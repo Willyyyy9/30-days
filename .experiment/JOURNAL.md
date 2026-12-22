@@ -606,3 +606,13 @@ change of government titles.
 - Checked every page at phone width (390 px): no horizontal scroll. Test: people spec. 38/38 tests pass, build green, no console errors.
 
 **Next (Day 21)**: Soundtrack: a generative ambient score per world with the Web Audio API (scale and mode from the world's climate and its tongue's sounds, instruments by map mode), muted by default with a single toggle.
+
+## Day 21 — 2026-12-22
+
+**Done (soundtrack)**
+- New `engine/music.ts` (pure, tested): `composeScore(world)` picks a mode from the land's warmth (lydian, mixolydian or pentatonic for hot worlds, ionian/dorian for temperate, aeolian, phrygian or minor pentatonic for cold, double harmonic or phrygian where desert dominates), a key from the seed, tempo and note density from rainfall, a four-bar chord progression, and a motif from the vowels of the world's name (consonant clusters lengthen notes). `melody()` is an endless generator that plays the motif, then varies it bar by bar (transposed to the chord, reversed, ornamented) with rests and breaths.
+- New `ui/soundtrack.ts` service on the Web Audio API: a detuned drone (root, fifth and sub-octave through a slowly breathing low-pass) that glides with the progression, a lead voice scheduled with the standard look-ahead timer, and a warm feedback-delay echo. The lead's timbre follows the map mode: harp for the atlas, bells for Faiths, a vibrato flute for Peoples, and a soft frame drum joins in the Realms view.
+- Muted by default: a "♪ music" pill in the map toolbar starts it with a fade-in (and says the key, mode and tempo); it fades out on toggle and stops when leaving the world.
+- Test: music spec (deterministic, valid mode, tempo range, motif, melody notes in range). 39/39 tests pass, build green; checked in headless Chromium that voices are created when on and none after stopping, no console errors.
+
+**Next (Day 22)**: Web Worker: move world generation off the main thread with a progress indicator, so the page stays responsive while a world is born.
