@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, effect, inject, input, viewChild } fro
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { WorldStore } from '../../world-store';
+import { World } from '../../engine/world';
 import { describeRealm } from '../../engine/places';
 import { drawRealmMap } from '../../engine/locator';
 import { territoryAt } from '../../engine/history';
@@ -19,11 +19,11 @@ export class RealmPage {
   readonly seed = input.required<string>();
   readonly id = input.required<string>();
 
-  private readonly store = inject(WorldStore);
   private readonly title = inject(Title);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('realmMap');
 
-  protected readonly world = computed(() => this.store.get(this.seed()));
+  /** Resolved by the router once the worker has made it. */
+  readonly world = input.required<World>();
   protected readonly realm = computed(() => describeRealm(this.world(), Number(this.id())));
   protected readonly color = computed(() => {
     const r = this.realm();

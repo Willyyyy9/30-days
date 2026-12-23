@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, effect, inject, input, viewChild } fro
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { WorldStore } from '../../world-store';
+import { World } from '../../engine/world';
 import { describePeople } from '../../engine/places';
 import { drawRealmMap } from '../../engine/locator';
 import { ArmsView } from '../../ui/arms';
@@ -17,11 +17,11 @@ export class PeoplePage {
   readonly seed = input.required<string>();
   readonly id = input.required<string>();
 
-  private readonly store = inject(WorldStore);
   private readonly title = inject(Title);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('peopleMap');
 
-  protected readonly world = computed(() => this.store.get(this.seed()));
+  /** Resolved by the router once the worker has made it. */
+  readonly world = input.required<World>();
   protected readonly people = computed(() => describePeople(this.world(), Number(this.id())));
   protected readonly color = computed(() => {
     const c = this.people()?.color ?? [120, 100, 80];

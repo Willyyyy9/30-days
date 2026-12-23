@@ -365,3 +365,17 @@ button.link {
 }
 .sound-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 .music-line { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: -0.4rem 0 0.6rem; }
+
+/* World birth overlay (generation runs in a worker) */
+.birth {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: rgba(243, 234, 215, 0.72); backdrop-filter: blur(3px);
+  animation: birth-in 0.25s ease-out;
+}
+@keyframes birth-in { from { opacity: 0; } to { opacity: 1; } }
+.birth-card { text-align: center; padding: 2rem 2.5rem; min-width: min(22rem, 86vw); }
+.birth-seed { margin: 0; font-family: var(--serif); font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 700; }
+.birth-label { margin: 0.4rem 0 1rem; font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 1.15rem; }
+.birth-bar { height: 4px; background: var(--paper-deep); overflow: hidden; }
+.birth-bar i { display: block; height: 100%; background: var(--accent); transition: width 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .birth { animation: none; } .birth-bar i { transition: none; } }

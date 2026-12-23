@@ -2,4 +2,15 @@
   <a routerLink="/" class="brand">The Unwritten Atlas</a>
   <span class="tag">every word is a world</span>
 </header>
+@if (store.birth(); as b) {
+  <div class="birth" role="status" aria-live="polite">
+    <div class="birth-card">
+      <p class="birth-seed">“{{ b.seed }}”</p>
+      <p class="birth-label">{{ b.label }}…</p>
+      <div class="birth-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="b.done * 100 | number: '1.0-0'">
+        <i [style.width.%]="b.done * 100"></i>
+      </div>
+    </div>
+  </div>
+}
 <router-outlet />

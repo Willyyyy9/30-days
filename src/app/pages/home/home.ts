@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { normaliseSeed } from '../../engine/world';
+import { normaliseSeed } from '../../engine/seed';
 
 const SUGGESTIONS = [
   'salt harbour', 'the quiet bell', 'amber', 'nine rivers', 'moth', 'cinder road',

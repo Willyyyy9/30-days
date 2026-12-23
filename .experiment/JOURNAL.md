@@ -616,3 +616,15 @@ change of government titles.
 - Test: music spec (deterministic, valid mode, tempo range, motif, melody notes in range). 39/39 tests pass, build green; checked in headless Chromium that voices are created when on and none after stopping, no console errors.
 
 **Next (Day 22)**: Web Worker: move world generation off the main thread with a progress indicator, so the page stays responsive while a world is born.
+
+## Day 22 — 2026-12-23
+
+**Done (Web Worker)**
+- World generation now runs in a module Web Worker (`engine/world.worker.ts`, built through `webWorkerTsConfig`). The world comes back by structured clone in about 10 ms; I checked first that the whole `World` is plain data (typed arrays, arrays, objects, RegExps) and that every page function works the same on a clone.
+- `generateWorld` takes an optional stage reporter; ten weighted stages ("raising the land", "turning the winds", "running the rivers", … "writing three hundred years", "kindling the faiths") drive a progress overlay with the seed, the stage and a bar.
+- `WorldStore` rewritten around `load(seed): Promise<World>`: de-duplicates concurrent requests, caches the last three worlds, exposes the world being born as a signal, and falls back to the main thread (lazy-loading the engine) if workers are missing or the worker fails.
+- Routes now resolve their world before activating: every world, place, realm and people page receives `world` as a router-bound input, so components stay synchronous and deep links work the same as in-app navigation.
+- The engine left the initial bundle: main dropped from 317 kB to 253 kB, with the engine in the worker chunk (and a lazy chunk for the fallback). `normaliseSeed` moved to its own tiny module.
+- Measured in the browser: a new world is ready in about 1.5 s and the page records a single long task (about 100 ms, the first map render) instead of a frozen second. Test: stage-reporting spec. 40/40 tests pass, build green; deep links, back navigation and gazetteer links checked, no console errors.
+
+**Next (Day 23)**: PNG export: download the current map view (any mode, with labels, cartouche and arms) as a high-resolution image, plus a "copy link" for the world.

@@ -519,3 +519,14 @@ describe('music', () => {
     }
   });
 });
+
+describe('generation progress', () => {
+  it('reports every stage in order and finishes at 1', () => {
+    const seen: { stage: string; done: number }[] = [];
+    generateWorld('progress', 160, 110, (stage, _label, done) => seen.push({ stage, done }));
+    expect(seen[0].stage).toBe('terrain');
+    expect(seen.at(-1)).toEqual({ stage: 'done', done: 1 });
+    for (let i = 1; i < seen.length; i++) expect(seen[i].done).toBeGreaterThan(seen[i - 1].done);
+    expect(seen.length).toBe(11);
+  });
+});
