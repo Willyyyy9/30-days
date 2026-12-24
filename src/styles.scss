@@ -379,3 +379,13 @@ button.link {
 .birth-bar { height: 4px; background: var(--paper-deep); overflow: hidden; }
 .birth-bar i { display: block; height: 100%; background: var(--accent); transition: width 0.25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .birth { animation: none; } .birth-bar i { transition: none; } }
+
+/* Share & export */
+.share-tools { display: inline-flex; gap: 0.4rem; margin-left: auto; }
+.tool-pill {
+  background: transparent; border: 1px solid var(--ink-soft); color: var(--ink);
+  padding: 0.3rem 0.75rem; font-size: 0.85rem; cursor: pointer; border-radius: 999px; white-space: nowrap;
+}
+.tool-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.tool-pill:disabled { opacity: 0.6; cursor: progress; }
+@media (max-width: 720px) { .share-tools { margin-left: 0; margin-top: 0.5rem; width: 100%; } }

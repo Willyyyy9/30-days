@@ -628,3 +628,13 @@ change of government titles.
 - Measured in the browser: a new world is ready in about 1.5 s and the page records a single long task (about 100 ms, the first map render) instead of a frozen second. Test: stage-reporting spec. 40/40 tests pass, build green; deep links, back navigation and gazetteer links checked, no console errors.
 
 **Next (Day 23)**: PNG export: download the current map view (any mode, with labels, cartouche and arms) as a high-resolution image, plus a "copy link" for the world.
+
+## Day 23 — 2026-12-24
+
+**Done (PNG export and shareable links)**
+- The whole map drawing (raster, rivers, roads, towns, arms, labels, cartouche, compass) moved out of the world page into `engine/mapview.ts` as `renderMap(canvas, world, options)`, usable at any scale. Every size in it was already proportional to the scale, so a print renders identically to the screen, only sharper.
+- "⤓ save image" renders the current view (mode, labels, scrubbed year) at 6 px per cell (2880 × 1920 map) and frames it with `framePoster`: parchment margin, double inked rule, the world's name in spaced capitals and a caption ("seed “moth” · realms map · year 150 of the Myzhezheand Reckoning · The Unwritten Atlas"). The file is named after the world, mode and year (e.g. `meal-political-150.png`, about 4 MB).
+- Shareable views: the address bar now carries `?view=` (map mode) and `?at=` (timeline year) and stays in step as you change them (replaceState, so no navigation or regeneration); opening such a link restores the view. "⧉ copy link" copies it (clipboard API with a textarea fallback) and confirms briefly.
+- Checked in Chromium: a `?view=political&at=150` link opens on Realms at year 150, switching modes updates the URL, the download arrives with the right name and size, and the copied link matches. 40/40 tests pass, build green, no console errors.
+
+**Next (Day 24)**: Print stylesheet: printing a world gives a clean atlas page (map, legend, realms, annals) without controls, and gazetteer pages print as tidy entries.

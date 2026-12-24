@@ -7,19 +7,20 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { DecimalPipe, PercentPipe } from '@angular/common';
+import { DecimalPipe, Location, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { World } from '../../engine/world';
 import { riverThreshold } from '../../engine/hydrology';
 import { CellInfo, clampPan, inspectCell } from '../../engine/inspect';
-import { settlementLabels } from '../../engine/settlements';
-import { Box, decorationCorners, drawCartouche, drawCompass, drawLabels, markerBoxes } from '../../engine/labels';
 
 /** Canvas pixels per map cell, so vector overlays stay crisp when zoomed in. */
 const RENDER_SCALE = 3;
+/** Print resolution for PNG export: 480×320 cells → 2880×1920 px. */
+const EXPORT_SCALE = 6;
 const MAX_ZOOM = 6;
 /** Rough real-world size of one map cell, for display. */
 export const KM_PER_CELL = 5;
@@ -27,10 +28,10 @@ import { WorldAt, worldAt } from '../../engine/timeline';
 import { writeAnnals } from '../../engine/annals';
 import { tenetLine } from '../../engine/religions';
 import { ArmsView } from '../../ui/arms';
-import { drawArmsCanvas } from '../../engine/heraldry';
 import { composeScore } from '../../engine/music';
 import { Soundtrack } from '../../ui/soundtrack';
-import { MapMode, drawRivers, drawRoads, drawSettlements, paintBiomes, paintClimate, paintCultures, paintNations, paintTerrain } from '../../engine/render';
+import { MapMode } from '../../engine/render';
+import { framePoster, renderMap } from '../../engine/mapview';
 
 @Component({
   selector: 'app-world',
@@ -65,6 +66,81 @@ export class WorldPage {
   });
 
   protected readonly kmPerCell = KM_PER_CELL;
+
+  // --- Sharing & export ---------------------------------------------------------
+  /** `?view=` query parameter: the map mode to open on. */
+  readonly view = input<string | undefined>();
+  /** `?at=` query parameter: the year to open the timeline on. */
+  readonly atParam = input<string | undefined>(undefined, { alias: 'at' });
+  private readonly location = inject(Location);
+  protected readonly exporting = signal(false);
+  protected readonly copied = signal(false);
+
+  /** The link to this world as it is being viewed (mode and year included). */
+  protected shareUrl(): string {
+    const base = location.href.split('?')[0];
+    return base + this.query();
+  }
+
+  private query(): string {
+    const q = new URLSearchParams();
+    if (this.mode() !== 'atlas') q.set('view', this.mode());
+    const y = this.year();
+    if (y !== null && (this.mode() === 'political' || this.mode() === 'faiths')) q.set('at', String(y));
+    const s = q.toString();
+    return s ? `?${s}` : '';
+  }
+
+  protected async copyLink(): Promise<void> {
+    const url = this.shareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Older browsers: a hidden textarea and execCommand.
+      const t = document.createElement('textarea');
+      t.value = url;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 1800);
+  }
+
+  /** Renders the current view at print resolution, frames it and downloads it as PNG. */
+  protected async exportPng(): Promise<void> {
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    await new Promise((r) => setTimeout(r, 40));
+    try {
+      const w = this.world();
+      const mode = this.mode();
+      const map = document.createElement('canvas');
+      renderMap(map, w, {
+        mode,
+        scale: EXPORT_SCALE,
+        labels: this.showLabels(),
+        at: this.at(),
+        faithMap: mode === 'faiths' ? this.faithMap() : null,
+      });
+      const label = this.modes.find((m) => m.id === mode)?.label ?? mode;
+      const yearText = this.at() ? ` · year ${this.shownYear()} of ${w.history.era}` : '';
+      const poster = framePoster(map, w.name, `seed “${w.seed}” · ${label.toLowerCase()} map${yearText} · The Unwritten Atlas`);
+      const blob = await new Promise<Blob | null>((r) => poster.toBlob(r, 'image/png'));
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const slug = `${w.name}-${mode}${this.at() ? `-${this.shownYear()}` : ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.download = `${slug}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } finally {
+      this.exporting.set(false);
+    }
+  }
 
   // --- Timeline ---------------------------------------------------------------
   /** Year shown on the Realms map; null means the end of the chronicle. */
@@ -395,6 +471,23 @@ export class WorldPage {
       this.sound.stop();
     });
     effect(() => this.sound.load(this.score(), this.world().seed));
+    // Open on the view and year a shared link asks for.
+    effect(() => {
+      this.world();
+      const v = untracked(() => this.view());
+      const y = untracked(() => this.atParam());
+      untracked(() => {
+        if (v && this.modes.some((m) => m.id === v)) this.mode.set(v as MapMode);
+        const n = y !== undefined ? Number(y) : NaN;
+        if (Number.isFinite(n) && n >= 0 && n < this.world().history.years) this.year.set(Math.round(n));
+      });
+    });
+    // Keep the address bar in step, so the page's own link is always shareable.
+    effect(() => {
+      const q = this.query();
+      const path = this.location.path().split('?')[0];
+      this.location.replaceState(path, q.slice(1));
+    });
     effect(() => {
       const m = this.mode();
       this.sound.setTimbre(m === 'political' ? 'march' : m === 'faiths' ? 'bells' : m === 'peoples' ? 'flute' : 'harp');
@@ -408,87 +501,13 @@ export class WorldPage {
       // Re-render once web fonts are in so labels use the atlas typeface.
       this.fontsReady();
       this.title.setTitle(`${w.name} · The Unwritten Atlas`);
-      const el = this.canvas().nativeElement;
-      const { width, height } = w.heightmap;
-      el.width = width * RENDER_SCALE;
-      el.height = height * RENDER_SCALE;
-      const ctx = el.getContext('2d');
-      if (!ctx) return;
-
-      // Paint the raster layer at map resolution, then upscale it smoothly.
-      const base = document.createElement('canvas');
-      base.width = width;
-      base.height = height;
-      const bctx = base.getContext('2d');
-      if (!bctx) return;
-      const img = bctx.createImageData(width, height);
-      const lake = w.hydrology.lake;
-      if (mode === 'atlas') paintBiomes(w.heightmap, w.biomes, img.data, lake);
-      else if (mode === 'relief') paintTerrain(w.heightmap, img.data, lake);
-      else if (mode === 'political') paintNations(w.heightmap, { list: w.nations.list, map: at ? at.territory : w.history.territory }, img.data, lake);
-      else if (mode === 'peoples') paintCultures(w.heightmap, w.cultures, img.data, lake);
-      else if (mode === 'faiths') paintNations(w.heightmap, { list: w.religions.list, map: this.faithMap() }, img.data, lake);
-      else paintClimate(w.heightmap, w.climate, mode as 'temperature' | 'moisture', img.data);
-      bctx.putImageData(img, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(base, 0, 0, el.width, el.height);
-
-      // Vector layers.
-      const alpha = mode === 'temperature' ? 0 : mode === 'moisture' ? 0.7 : 1;
-      if (alpha > 0) drawRivers(ctx, w.hydrology, riverThreshold(w.heightmap), RENDER_SCALE, alpha);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political' || mode === 'faiths') drawRoads(ctx, w.roads, RENDER_SCALE);
-      if (mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'political' || mode === 'faiths') drawSettlements(ctx, settlements, RENDER_SCALE);
-      if (this.showLabels()) {
-        const political = mode === 'political';
-        const settled =
-          mode === 'atlas' || mode === 'relief' || mode === 'peoples' || mode === 'faiths' || political
-            ? settlementLabels(settlements)
-            : [];
-        const realms = at
-          ? at.realms
-              .filter((r) => r.area > 60)
-              .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
-          : political
-          ? w.history.realms
-              .filter((r) => r.alive && r.area > 60)
-              .map((r) => ({ kind: 'nation' as const, name: w.nations.list[r.id].name, x: r.x, y: r.y, size: r.area }))
-          : [];
-        // Great realms fly their arms above their names.
-        const shields: Box[] = [];
-        if (political) {
-          const sw = 9 * RENDER_SCALE;
-          for (const r of realms) {
-            if (r.size < 400) continue;
-            const id = w.nations.list.findIndex((n) => n.name === r.name);
-            if (id < 0) continue;
-            const cx = r.x * RENDER_SCALE;
-            const cy = (r.y - 7) * RENDER_SCALE;
-            drawArmsCanvas(ctx, w.arms[id], cx, cy, sw);
-            shields.push({ x0: cx - sw / 2, y0: cy - sw * 0.6, x1: cx + sw / 2, y1: cy + sw * 0.6 });
-          }
-        }
-        const natural = political
-          ? w.names.features.filter((f) => f.kind !== 'landmass' && f.kind !== 'island')
-          : w.names.features;
-        const reserved: Box[] = [];
-        if (mode !== 'temperature' && mode !== 'moisture') {
-          const corners = decorationCorners(w.heightmap);
-          reserved.push(
-            drawCartouche(
-              ctx,
-              corners.cartouche,
-              w.name,
-              `being a true map of the lands of the ${w.names.language.name} tongue`,
-              KM_PER_CELL / RENDER_SCALE,
-              RENDER_SCALE,
-            ),
-            drawCompass(ctx, corners.compass, RENDER_SCALE),
-          );
-        }
-        const markers = settled.length ? markerBoxes(settlements, w.names.features, RENDER_SCALE) : markerBoxes([], w.names.features, RENDER_SCALE);
-        drawLabels(ctx, [...realms, ...natural, ...settled], RENDER_SCALE, [...reserved, ...markers, ...shields]);
-      }
+      renderMap(this.canvas().nativeElement, w, {
+        mode,
+        scale: RENDER_SCALE,
+        labels: this.showLabels(),
+        at,
+        faithMap: mode === 'faiths' ? this.faithMap() : null,
+      });
     });
   }
 }
