@@ -638,3 +638,14 @@ change of government titles.
 - Checked in Chromium: a `?view=political&at=150` link opens on Realms at year 150, switching modes updates the URL, the download arrives with the right name and size, and the copied link matches. 40/40 tests pass, build green, no console errors.
 
 **Next (Day 24)**: Print stylesheet: printing a world gives a clean atlas page (map, legend, realms, annals) without controls, and gazetteer pages print as tidy entries.
+
+## Day 24 — 2026-12-25
+
+**Done (print)**
+- A print stylesheet turns a world into an atlas: controls, zoom buttons, the inspector, timeline controls, share tools and the music line disappear; colours print exactly (`print-color-adjust`); the map keeps its frame and never splits across pages; the realms list follows it; the gazetteer starts a new page in three columns with towns in two; the chronicle starts its own page with the creation myth and annals set for paper (10.5 pt, widows and orphans controlled); links print as plain text; a footer gives the page's address.
+- Folded sections would print empty, so on `beforeprint` the chronicle's centuries and gazetteer-page fold-outs open, and close again after printing. Realm biographies stay folded on the atlas page (they have their own pages).
+- Realm, place and people pages print as two-column entries with their maps, facts and charts.
+- A "⎙ print" pill joins the map toolbar.
+- Checked by generating A4 PDFs in Chromium (world 8 pages, realm 7, place 2) and rendering them to images; fixed an overlapping gazetteer column and an orphaned heading found that way. 40/40 tests pass, build green.
+
+**Next (Day 25)**: Milestone M6 "Shareable": a world of the day on the home page, a gallery of curated seeds with live thumbnails, and comparing two worlds side by side.

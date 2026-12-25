@@ -389,3 +389,48 @@ button.link {
 .tool-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .tool-pill:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 720px) { .share-tools { margin-left: 0; margin-top: 0.5rem; width: 100%; } }
+
+/* ------------------------------------------------------------------ */
+/* Print: a clean atlas page, no controls                               */
+/* ------------------------------------------------------------------ */
+.print-only { display: none; }
+@page { margin: 14mm 12mm; }
+@media print {
+  :root { --paper: #ffffff; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .masthead { border: 0; padding: 0 0 4mm; }
+  .masthead .tag { display: none; }
+  .crumbs, .map-toolbar, .zoom-ctl, .probe, .tl-controls, .tl-hint, .share-tools, .sound-toggle,
+  .music-line, .chron-tabs, .birth, .realm-story summary, .annal summary::marker { display: none !important; }
+  .world { max-width: none; padding: 0; }
+  .world-name { font-size: 30pt; margin: 0; }
+  .map-frame { break-inside: avoid; box-shadow: none; }
+  .map-viewport { overflow: visible !important; }
+  .map { transform: none !important; }
+  .wind, .lat { display: none; }
+  .timeline { margin-top: 2mm; }
+  .tl-recent { min-height: 0; }
+  .biome-legend { break-inside: avoid-page; }
+  .realm-story:not([open]) { display: none; }
+  .peoples li, .gz-near li, .gz-events li, .gz-rulers li { break-inside: avoid; }
+  .chronicle { break-before: page; border-top: 0; max-width: none; }
+  .chronicle details { border: 0; }
+  .chronicle summary { list-style: none; font-size: 15pt; margin-top: 4mm; }
+  .annal-p { font-size: 10.5pt; line-height: 1.5; orphans: 3; widows: 3; }
+  .annal-p.future, .chronicle li.future { opacity: 1; }
+  .creation { break-inside: avoid; background: none; }
+  .gazetteer { break-before: page; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 9.5pt; }
+  .gz-group.gz-wide { grid-column: 1 / -1; }
+  .gz-group.gz-wide ul { columns: 2; column-gap: 8mm; }
+  .gz-group li { break-inside: avoid; }
+  .gz-group:not(.gz-wide) { break-inside: avoid; }
+  .gz-group h2 { break-after: avoid; }
+  .facts { break-inside: avoid; }
+  a { color: inherit !important; text-decoration: none !important; border: 0 !important; }
+  .gz-layout { grid-template-columns: 1.25fr 1fr; gap: 8mm; }
+  .gz-side { order: 0; }
+  .gz-locator { box-shadow: none; }
+  .print-only { display: block; }
+  .print-footer { margin-top: 8mm; padding-top: 3mm; border-top: 0.5pt solid #999; font-size: 8.5pt; color: #555; font-family: var(--serif); font-style: italic; }
+}

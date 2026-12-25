@@ -39,6 +39,7 @@
       <button type="button" class="tool-pill" (click)="exportPng()" [disabled]="exporting()" title="Download this map as a print-quality PNG (2880 × 1920 map)">
         {{ exporting() ? 'drawing…' : '⤓ save image' }}
       </button>
+      <button type="button" class="tool-pill" (click)="print()" title="Print this world as an atlas page">⎙ print</button>
       <button type="button" class="tool-pill" (click)="copyLink()" title="Copy a link to this world, in this view">
         {{ copied() ? '✓ link copied' : '⧉ copy link' }}
       </button>

@@ -91,6 +91,10 @@ export class WorldPage {
     return s ? `?${s}` : '';
   }
 
+  protected print(): void {
+    window.print();
+  }
+
   protected async copyLink(): Promise<void> {
     const url = this.shareUrl();
     try {
