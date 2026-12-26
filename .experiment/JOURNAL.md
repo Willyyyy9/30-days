@@ -649,3 +649,16 @@ change of government titles.
 - Checked by generating A4 PDFs in Chromium (world 8 pages, realm 7, place 2) and rendering them to images; fixed an overlapping gazetteer column and an orphaned heading found that way. 40/40 tests pass, build green.
 
 **Next (Day 25)**: Milestone M6 "Shareable": a world of the day on the home page, a gallery of curated seeds with live thumbnails, and comparing two worlds side by side.
+
+## Day 25 — 2026-12-26
+
+**Done (M6 "Shareable", part one)**
+- `engine/postcard.ts`: `sketchWorld(seed, w, h)` paints a low-resolution preview of a world (terrain, climate and biomes only, with the same noise and rng forks as the full world) plus its name and tongue, in about 30 ms instead of a full generation. A test checks the postcard's name and tongue match the real world's.
+- `engine/daily.ts`: `seedOfTheDay()` picks an adjective-noun seed from the UTC day number, so everyone on the same day finds the same world; tested for stability within a day and variety across a week. Kept separate from the postcard code so the home page's main bundle stays at 254 kB.
+- `postcard.worker.ts` + `ui/postcards.ts` (a cached sketching service; falls back to the main thread without workers) + `ui/postcard.ts` (`<app-postcard>`: a linked canvas thumbnail that fades in, with name, seed and tongue).
+- Home page: "The world of the day" (dated, sketched at 3× detail) and a gallery of twelve curated worlds as postcards instead of plain links. All 13 postcards appear in under a second; no console errors; clicking the day's postcard opens its world.
+- 42/42 tests pass, build green.
+
+**Decision**: comparing two worlds moves to Day 26, so M6 is not marked reached yet.
+
+**Next (Day 26)**: finish M6 with a side-by-side comparison of two worlds (maps, figures, tongues, faiths, histories), then begin traveller mode.

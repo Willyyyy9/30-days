@@ -85,8 +85,25 @@ button.link {
 }
 .suggest { margin-top: 4rem; }
 .suggest h2 { font-family: var(--serif); font-weight: 500; font-style: italic; color: var(--ink-soft); }
-.suggest ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-.suggest a { font-family: var(--serif); font-size: 1.2rem; }
+.suggest ul.gallery { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.25rem 1rem; }
+.daily { margin-top: 3.5rem; }
+.daily h2, .suggest h2 { margin-bottom: 0.25rem; }
+.daily h2 { font-family: var(--serif); font-weight: 500; font-style: italic; color: var(--ink-soft); }
+.daily-date { font-style: normal; font-size: 0.8em; color: var(--ink-soft); margin-left: 0.4rem; }
+.daily-note { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.95rem; }
+.postcard { display: flex; flex-direction: column; gap: 0.15rem; color: var(--ink); text-decoration: none; }
+.postcard canvas {
+  width: 100%; aspect-ratio: 3 / 2; display: block; image-rendering: auto;
+  background: var(--paper-deep); border: 1px solid var(--line, rgba(60, 45, 30, 0.35));
+  box-shadow: 0 1px 3px rgba(40, 30, 20, 0.15); opacity: 0.35; transition: opacity 0.4s, transform 0.2s;
+}
+.postcard canvas.ready { opacity: 1; }
+.postcard:hover canvas, .postcard:focus-visible canvas { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(40, 30, 20, 0.2); }
+.pc-name { font-family: var(--serif); font-size: 1.15rem; margin-top: 0.35rem; }
+.pc-seed { font-size: 0.8rem; color: var(--ink-soft); }
+.postcard.large { max-width: 520px; }
+.postcard.large .pc-name { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .postcard canvas { transition: none; } }
 
 /* World */
 .world { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }

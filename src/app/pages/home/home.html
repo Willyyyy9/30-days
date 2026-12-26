@@ -20,11 +20,16 @@
     </form>
     <button class="link" type="button" (click)="surprise()">or surprise me</button>
   </section>
-  <section class="suggest">
-    <h2>Worlds others might have found</h2>
-    <ul>
-      @for (s of suggestions; track s) {
-        <li><a [routerLink]="['/world', s]">{{ s }}</a></li>
+  <section class="daily" aria-labelledby="daily-h">
+    <h2 id="daily-h">The world of the day <span class="daily-date">{{ todayLabel }}</span></h2>
+    <p class="daily-note">Everyone who comes today finds the same world. Tomorrow there will be another.</p>
+    <app-postcard [seed]="today" [large]="true" />
+  </section>
+  <section class="suggest" aria-labelledby="gallery-h">
+    <h2 id="gallery-h">Worlds others have found</h2>
+    <ul class="gallery">
+      @for (s of gallery; track s) {
+        <li><app-postcard [seed]="s" /></li>
       }
     </ul>
   </section>

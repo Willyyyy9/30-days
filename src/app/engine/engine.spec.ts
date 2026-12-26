@@ -6,6 +6,8 @@ import { writeAnnals } from './annals';
 import { describePeople, describePlace, describeRealm } from './places';
 import { MODES, composeScore, degreeToMidi, melody } from './music';
 import { armsLayers, blazonOf, TINCTURES } from './heraldry';
+import { sketchWorld } from './postcard';
+import { dayNumber, seedOfTheDay } from './daily';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -528,5 +530,28 @@ describe('generation progress', () => {
     expect(seen.at(-1)).toEqual({ stage: 'done', done: 1 });
     for (let i = 1; i < seen.length; i++) expect(seen[i].done).toBeGreaterThan(seen[i - 1].done);
     expect(seen.length).toBe(11);
+  });
+});
+
+describe('postcards and the world of the day', () => {
+  it('sketches a world with the same name and tongue as the full world', () => {
+    const card = sketchWorld('moth', 72, 48);
+    const world = generateWorld('moth', 96, 64);
+    expect(card.name).toBe(world.name);
+    expect(card.tongue).toBe(world.names.language.name);
+    expect(card.pixels.length).toBe(72 * 48 * 4);
+    expect(card.land).toBeGreaterThan(0.05);
+    expect(card.land).toBeLessThan(0.95);
+  });
+
+  it('picks one seed per UTC day', () => {
+    const morning = new Date(Date.UTC(2026, 11, 26, 1));
+    const evening = new Date(Date.UTC(2026, 11, 26, 23));
+    const tomorrow = new Date(Date.UTC(2026, 11, 27, 1));
+    expect(dayNumber(new Date(Date.UTC(2000, 0, 2)))).toBe(1);
+    expect(seedOfTheDay(morning)).toBe(seedOfTheDay(evening));
+    const week = new Set(Array.from({ length: 7 }, (_, i) => seedOfTheDay(new Date(Date.UTC(2026, 11, 26 + i)))));
+    expect(week.size).toBeGreaterThan(4);
+    expect(seedOfTheDay(tomorrow)).toMatch(/^[a-z]+ [a-z]+$/);
   });
 });
