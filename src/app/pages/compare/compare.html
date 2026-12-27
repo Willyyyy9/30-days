@@ -1,0 +1,38 @@
+<main class="compare">
+  <nav class="crumbs"><a routerLink="/">The Unwritten Atlas</a> › comparing two worlds</nav>
+  <h1>{{ left().name }} <span class="vs">and</span> {{ right().name }}</h1>
+  <p class="cmp-summary">{{ summary() }}</p>
+
+  <div class="cmp-maps">
+    @for (w of pair(); track $index) {
+      <figure>
+        <a [routerLink]="['/world', w.seed]" [attr.aria-label]="'Open ' + w.name">
+          <canvas #map role="img" [attr.aria-label]="'Map of ' + w.name"></canvas>
+        </a>
+        <figcaption><a [routerLink]="['/world', w.seed]">{{ w.name }}</a> <span class="cmp-seed">seed: {{ w.seed }}</span></figcaption>
+      </figure>
+    }
+  </div>
+
+  <table class="cmp-table">
+    <thead>
+      <tr><th scope="col"><span class="visually-hidden">Trait</span></th><th scope="col">{{ left().name }}</th><th scope="col">{{ right().name }}</th></tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.label) {
+        <tr>
+          <th scope="row">{{ r.label }}</th>
+          <td [class.more]="r.lean < 0">{{ r.a }}</td>
+          <td [class.more]="r.lean > 0">{{ r.b }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <form class="cmp-form" (submit)="$event.preventDefault(); go()">
+    <label>One world <input name="a" [ngModel]="seedA()" (ngModelChange)="seedA.set($event)" maxlength="64" autocomplete="off" /></label>
+    <label>another <input name="b" [ngModel]="seedB()" (ngModelChange)="seedB.set($event)" maxlength="64" autocomplete="off" /></label>
+    <button type="submit" [disabled]="!seedA().trim() || !seedB().trim()">Compare</button>
+    <button type="button" class="link" (click)="swap()">⇄ swap sides</button>
+  </form>
+</main>

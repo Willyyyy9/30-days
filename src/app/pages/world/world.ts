@@ -32,6 +32,7 @@ import { composeScore } from '../../engine/music';
 import { Soundtrack } from '../../ui/soundtrack';
 import { MapMode } from '../../engine/render';
 import { framePoster, renderMap } from '../../engine/mapview';
+import { seedOfTheDay } from '../../engine/daily';
 
 @Component({
   selector: 'app-world',
@@ -50,6 +51,11 @@ export class WorldPage {
   /** Resolved by the router once the worker has made it. */
   readonly world = input.required<World>();
   protected readonly mode = signal<MapMode>('atlas');
+  /** Today's world is the default partner for a comparison (yesterday's, if this is today's). */
+  protected readonly partner = computed(() => {
+    const today = seedOfTheDay();
+    return this.world().seed === today ? seedOfTheDay(new Date(Date.now() - 86_400_000)) : today;
+  });
   protected readonly modes: { id: MapMode; label: string }[] = [
     { id: 'atlas', label: 'Atlas' },
     { id: 'relief', label: 'Relief' },

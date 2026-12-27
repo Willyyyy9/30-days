@@ -8,6 +8,7 @@ import { MODES, composeScore, degreeToMidi, melody } from './music';
 import { armsLayers, blazonOf, TINCTURES } from './heraldry';
 import { sketchWorld } from './postcard';
 import { dayNumber, seedOfTheDay } from './daily';
+import { compareWorlds, leaning, worldFigures } from './compare';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -553,5 +554,27 @@ describe('postcards and the world of the day', () => {
     const week = new Set(Array.from({ length: 7 }, (_, i) => seedOfTheDay(new Date(Date.UTC(2026, 11, 26 + i)))));
     expect(week.size).toBeGreaterThan(4);
     expect(seedOfTheDay(tomorrow)).toMatch(/^[a-z]+ [a-z]+$/);
+  });
+});
+
+describe('comparing worlds', () => {
+  it('measures both worlds alike and says how they differ', () => {
+    const a = generateWorld('moth', 96, 64);
+    const b = generateWorld('salt harbour', 96, 64);
+    const fa = worldFigures(a);
+    const fb = worldFigures(b);
+    expect(fa.map((f) => f.key)).toEqual(fb.map((f) => f.key));
+    for (const f of fa) expect(f.text.length).toBeGreaterThan(0);
+    const text = compareWorlds(a, b);
+    expect(text).toContain(a.names.language.name);
+    expect(text).toContain(b.names.language.name);
+    expect(compareWorlds(a, a)).toContain('itself');
+  });
+
+  it('leans towards the greater value and calls near-ties even', () => {
+    const f = (value: number) => ({ key: 'land', label: 'Land', value, text: String(value) });
+    expect(leaning(f(100), f(200))).toBe(1);
+    expect(leaning(f(200), f(100))).toBe(-1);
+    expect(leaning(f(100), f(102))).toBe(0);
   });
 });

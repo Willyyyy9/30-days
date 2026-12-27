@@ -54,7 +54,7 @@ have causes rooted in the geography, and an ambient soundtrack generated from th
 | 22 | Performance: move generation into a Web Worker, progress UI, larger maps |
 | 23 | Shareable postcards: export map/page as PNG, Open Graph-style card |
 | 24 | Printable atlas: print stylesheet producing a multi-page book |
-| 25 | **M6 Shareable**: "world of the day", gallery of curated seeds, compare two worlds |
+| 25 | **M6 Shareable**: "world of the day", gallery of curated seeds, compare two worlds ✅ |
 | 26 | Traveller mode: pick a start and destination, generate a travelogue along the road |
 | 27 | Accessibility & mobile polish, keyboard navigation, reduced motion, colour-blind palettes |
 | 28 | Offline/PWA support, caching, install prompt |
@@ -662,3 +662,13 @@ change of government titles.
 **Decision**: comparing two worlds moves to Day 26, so M6 is not marked reached yet.
 
 **Next (Day 26)**: finish M6 with a side-by-side comparison of two worlds (maps, figures, tongues, faiths, histories), then begin traveller mode.
+
+## Day 26 — 2026-12-27
+
+**Done (comparison) — MILESTONE M6 REACHED: shareable.** With yesterday's world of the day and postcard gallery, all three parts are in.
+- `engine/compare.ts`: `worldFigures(world)` measures seventeen traits (land, share of land, islands, highest peak, warmth, rainfall, commonest country, tongue, peoples, towns, people at the last census, realms standing, wars, calamities, revolutions, living faiths, calendar); `leaning()` says which side is greater (ties within 5%, or 1 °C); `compareWorlds()` writes a paragraph ("Meal is the warmer and more stricken world. Esemii is the larger, higher, wetter and more warlike. One speaks Riroukish, the other Miuese…"), with a joke for a world compared with itself.
+- `/compare/:a/:b`: a resolver makes the two worlds one after the other (the overlay tells of each), then the page shows both atlas maps (linked to their worlds), the paragraph, a table with the greater value of each pair marked, and a form to change either seed or swap sides.
+- Ways in: a "Set two worlds side by side" form on the home page (defaults: today's world and moth) and a "⚖ compare" pill on every world, which pairs it with the world of the day (or yesterday's, if it is today's).
+- Checked in Chromium: compare page, swap, home form and world pill all navigate correctly; no horizontal overflow at 390 px; no console errors. 44/44 tests pass, build green, main bundle 254 kB.
+
+**Next (Day 27)**: traveller mode (pushed one day by the M6 split): pick two towns and get a travelogue along the roads between them, then accessibility.

@@ -23,6 +23,15 @@ export class HomePage {
   protected readonly today = seedOfTheDay();
   protected readonly todayLabel = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
+  protected readonly cmpA = signal('');
+  protected readonly cmpB = signal('');
+
+  protected compare(): void {
+    const a = normaliseSeed(this.cmpA()) || this.today;
+    const b = normaliseSeed(this.cmpB()) || 'moth';
+    this.router.navigate(['/compare', a, b]);
+  }
+
   protected open(): void {
     const s = normaliseSeed(this.seed());
     if (s) this.router.navigate(['/world', s]);

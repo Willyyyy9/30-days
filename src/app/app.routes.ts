@@ -6,6 +6,14 @@ import { WorldStore } from './world-store';
 /** Every world route waits for its world, generated in a worker while an overlay shows progress. */
 const world: ResolveFn<World> = (route) => inject(WorldStore).load(route.paramMap.get('seed') ?? '');
 
+/** Two worlds, made one after the other so the overlay tells of each in turn. */
+const pair: ResolveFn<[World, World]> = async (route) => {
+  const store = inject(WorldStore);
+  const a = await store.load(route.paramMap.get('a') ?? '');
+  const b = await store.load(route.paramMap.get('b') ?? '');
+  return [a, b];
+};
+
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.HomePage) },
   {
@@ -27,6 +35,11 @@ export const routes: Routes = [
     path: 'world/:seed/people/:id',
     resolve: { world },
     loadComponent: () => import('./pages/people/people').then((m) => m.PeoplePage),
+  },
+  {
+    path: 'compare/:a/:b',
+    resolve: { pair },
+    loadComponent: () => import('./pages/compare/compare').then((m) => m.ComparePage),
   },
   { path: '**', redirectTo: '' },
 ];

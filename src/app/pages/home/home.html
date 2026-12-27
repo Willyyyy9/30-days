@@ -33,4 +33,12 @@
       }
     </ul>
   </section>
+  <section class="suggest" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">Set two worlds side by side</h2>
+    <form class="cmp-form" (submit)="$event.preventDefault(); compare()">
+      <label>One world <input name="a" [ngModel]="cmpA()" (ngModelChange)="cmpA.set($event)" [placeholder]="today" maxlength="64" autocomplete="off" /></label>
+      <label>another <input name="b" [ngModel]="cmpB()" (ngModelChange)="cmpB.set($event)" placeholder="moth" maxlength="64" autocomplete="off" /></label>
+      <button type="submit">Compare</button>
+    </form>
+  </section>
 </main>

@@ -105,6 +105,29 @@ button.link {
 .postcard.large .pc-name { font-size: 1.6rem; }
 @media (prefers-reduced-motion: reduce) { .postcard canvas { transition: none; } }
 
+/* Compare */
+.compare { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.compare h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5vw, 3rem); margin: 0.5rem 0; }
+.compare .vs { font-style: italic; color: var(--ink-soft); font-size: 0.7em; }
+.cmp-summary { font-family: var(--serif); font-size: 1.25rem; max-width: 46rem; line-height: 1.5; }
+.cmp-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+.cmp-maps figure { margin: 0; }
+.cmp-maps canvas { width: 100%; height: auto; display: block; border: 1px solid rgba(60, 45, 30, 0.35); box-shadow: 0 1px 4px rgba(40, 30, 20, 0.15); }
+.cmp-maps figcaption { margin-top: 0.4rem; font-family: var(--serif); font-size: 1.2rem; }
+.cmp-seed { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-soft); margin-left: 0.4rem; }
+.cmp-table { width: 100%; max-width: 760px; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.95rem; }
+.cmp-table th, .cmp-table td { padding: 0.35rem 0.6rem; border-bottom: 1px dotted var(--paper-deep); text-align: left; vertical-align: top; }
+.cmp-table thead th { font-family: var(--serif); font-size: 1.15rem; font-weight: 500; border-bottom: 1px solid var(--ink-soft); }
+.cmp-table tbody th { font-weight: 400; color: var(--ink-soft); width: 38%; }
+.cmp-table td.more { font-weight: 600; }
+.cmp-table td.more::after { content: ' ◂'; color: var(--accent); font-weight: 400; }
+.cmp-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.cmp-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: var(--ink-soft); }
+.cmp-form input { font: inherit; font-family: var(--serif); font-size: 1.1rem; padding: 0.4rem 0.6rem; border: 1px solid var(--ink-soft); background: #fbf6ea; color: var(--ink); }
+.cmp-form button[type='submit'] { font: inherit; padding: 0.5rem 1rem; background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+.cmp-form button[type='submit']:disabled { opacity: 0.5; cursor: default; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* World */
 .world { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 .crumbs a { text-decoration: none; font-size: 0.9rem; }
@@ -403,6 +426,7 @@ button.link {
   background: transparent; border: 1px solid var(--ink-soft); color: var(--ink);
   padding: 0.3rem 0.75rem; font-size: 0.85rem; cursor: pointer; border-radius: 999px; white-space: nowrap;
 }
+a.tool-pill { text-decoration: none; display: inline-block; }
 .tool-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .tool-pill:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 720px) { .share-tools { margin-left: 0; margin-top: 0.5rem; width: 100%; } }
