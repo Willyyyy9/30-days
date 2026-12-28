@@ -29,6 +29,12 @@ export class PlacePage {
     return p ? [{ label: 'people', color: '#8c3b1f', values: p.census }] : [];
   });
 
+  /** Default destination for a journey from here: the greatest town that is not this one. */
+  protected capitalId(): number {
+    const here = Number(this.id());
+    return this.world().settlements.find((s) => s.id !== here && s.ruined === undefined)?.id ?? here;
+  }
+
   protected realmName(id: number): string {
     return this.world().history.realms[id]?.fullName ?? '';
   }

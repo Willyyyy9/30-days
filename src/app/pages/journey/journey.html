@@ -1,0 +1,48 @@
+<main class="world journey">
+  <nav class="crumbs">
+    <a [routerLink]="['/world', world().seed]">← {{ world().name }}</a>
+  </nav>
+  <header class="gz-head">
+    <p class="gz-kicker">a traveller’s account</p>
+    <h1 class="world-name">
+      @if (journey(); as j) { {{ j.from.name }} <span class="vs">to</span> {{ j.to.name }} } @else { A journey }
+    </h1>
+  </header>
+
+  <form class="cmp-form jr-form" (submit)="$event.preventDefault()">
+    <label>Setting out from
+      <select name="from" [ngModel]="fromId()" (ngModelChange)="choose('from', $event)">
+        @for (t of towns(); track t.id) { <option [ngValue]="t.id">{{ t.name }} ({{ t.rank }})</option> }
+      </select>
+    </label>
+    <label>bound for
+      <select name="to" [ngModel]="toId()" (ngModelChange)="choose('to', $event)">
+        @for (t of destinations(); track t.id) { <option [ngValue]="t.id">{{ t.name }} ({{ t.rank }})</option> }
+      </select>
+    </label>
+    <button type="button" class="link" (click)="reverse()">⇄ the way back</button>
+  </form>
+
+  <canvas #map class="jr-map" role="img" [attr.aria-label]="journey() ? 'Map of the way from ' + journey()!.from.name + ' to ' + journey()!.to.name : 'Map of ' + world().name"></canvas>
+
+  @if (journey(); as j) {
+    <div class="gz-layout">
+      <div class="gz-main jr-story">
+        @for (p of story(); track $index) { <p>{{ p }}</p> }
+      </div>
+      <aside class="gz-side">
+        <h2>Itinerary</h2>
+        <ol class="jr-legs">
+          <li><a [routerLink]="['/world', world().seed, 'place', j.from.id]">{{ j.from.name }}</a></li>
+          @for (l of j.legs; track $index) {
+            <li class="jr-leg">{{ l.kind === 'sea' ? '⛵ by sea' : l.kind === 'road' ? 'by road' : 'by track' }} · {{ l.km | number: '1.0-0' }} km · {{ days(l.days) }}</li>
+            <li><a [routerLink]="['/world', world().seed, 'place', l.to.id]">{{ l.to.name }}</a></li>
+          }
+        </ol>
+        <p class="jr-total">{{ j.km | number: '1.0-0' }} km in about {{ days(j.days) }}</p>
+      </aside>
+    </div>
+  } @else {
+    <p class="gz-intro">No road or sea lane joins these two places. Choose another destination.</p>
+  }
+</main>

@@ -9,6 +9,7 @@ import { armsLayers, blazonOf, TINCTURES } from './heraldry';
 import { sketchWorld } from './postcard';
 import { dayNumber, seedOfTheDay } from './daily';
 import { compareWorlds, leaning, worldFigures } from './compare';
+import { connectedTowns, planJourney, reachableFrom, suggestJourney, travelogue } from './travel';
 
 describe('Rng', () => {
   it('is deterministic for a given seed', () => {
@@ -576,5 +577,33 @@ describe('comparing worlds', () => {
     expect(leaning(f(100), f(200))).toBe(1);
     expect(leaning(f(200), f(100))).toBe(-1);
     expect(leaning(f(100), f(102))).toBe(0);
+  });
+});
+
+describe('traveller mode', () => {
+  it('finds the quickest way between two connected towns and tells it', () => {
+    const w = generateWorld('salt harbour', 240, 160);
+    const towns = connectedTowns(w);
+    expect(towns.length).toBeGreaterThan(2);
+    const j = suggestJourney(w)!;
+    expect(j).not.toBeNull();
+    expect(j.legs[0].from.id).toBe(j.from.id);
+    expect(j.legs.at(-1)!.to.id).toBe(j.to.id);
+    for (let k = 1; k < j.legs.length; k++) expect(j.legs[k].from.id).toBe(j.legs[k - 1].to.id);
+    expect(j.km).toBeGreaterThan(0);
+    expect(reachableFrom(w, j.from.id).has(j.to.id)).toBe(true);
+    const story = travelogue(w, j);
+    expect(story.length).toBe(j.legs.length + 2);
+    expect(story[0]).toContain(j.from.name);
+    expect(story.at(-1)).toContain(j.to.name);
+    expect(story.join(' ')).not.toMatch(/the the /);
+    const back = planJourney(w, j.to.id, j.from.id)!;
+    expect(Math.round(back.days)).toBe(Math.round(j.days));
+  });
+
+  it('has no journey from a town to itself', () => {
+    const w = generateWorld('moth', 96, 64);
+    const t = connectedTowns(w)[0];
+    if (t) expect(planJourney(w, t.id, t.id)).toBeNull();
   });
 });

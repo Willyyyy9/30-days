@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/people/people').then((m) => m.PeoplePage),
   },
   {
+    path: 'world/:seed/journey',
+    resolve: { world },
+    loadComponent: () => import('./pages/journey/journey').then((m) => m.JourneyPage),
+  },
+  {
     path: 'compare/:a/:b',
     resolve: { pair },
     loadComponent: () => import('./pages/compare/compare').then((m) => m.ComparePage),

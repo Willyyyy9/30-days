@@ -18,6 +18,9 @@
     <div class="gz-layout">
       <div class="gz-main">
         <p class="gz-intro">{{ p.intro }}</p>
+        @if (p.settlement.ruined === undefined) {
+          <p><a [routerLink]="['/world', world().seed, 'journey']" [queryParams]="{ from: p.settlement.id, to: capitalId() }">🧭 Plan a journey from {{ p.settlement.name }}</a></p>
+        }
         @if (p.census.length > 1) {
           <h2>People over the years</h2>
           <app-sparkline [series]="series()" [years]="p.censusYears" />

@@ -672,3 +672,13 @@ change of government titles.
 - Checked in Chromium: compare page, swap, home form and world pill all navigate correctly; no horizontal overflow at 390 px; no console errors. 44/44 tests pass, build green, main bundle 254 kB.
 
 **Next (Day 27)**: traveller mode (pushed one day by the M6 split): pick two towns and get a travelogue along the roads between them, then accessibility.
+
+## Day 27 — 2026-12-28
+
+**Done (traveller mode)**
+- `engine/travel.ts`: `planJourney()` runs Dijkstra over the town graph made by the roads, tracks and sea lanes, weighing each by days (32 km a day by road, 20 by track, 110 by sea plus a day waiting for a ship). Each leg is surveyed along its densified polyline: the kinds of land it passes through, named rivers forded (matched to the named river courses) and nameless streams, its highest point, and realms entered (a border only counts once the road has stayed across it for a while, so frontier roads do not flicker). `travelogue()` tells the journey as a traveller's account: an opening with distance and days, a paragraph per leg (sea passages, roads, country, climbs, fords, boundary stones, a note on each stopping town and its faith), and an arrival. `suggestJourney()` picks a first journey from the greatest town to the farthest town it can reach; `reachableFrom()` limits destinations to places the network reaches.
+- `/world/:seed/journey?from=&to=`: town pickers (destinations limited to reachable towns), "⇄ the way back", the atlas map with the way inked in red (dashed at sea, rings at each stop), the travelogue, and an itinerary with linked stops, distances and days.
+- Ways in: a "🧭 journey" pill on the world toolbar and "Plan a journey from …" on every living town's gazetteer page.
+- Checked in Chromium (salt harbour: Kaili to Kung, 2,177 km, 54 days, three roads and two sea passages); found and fixed a border flicker ("Koungyesh… Omuomene Horde… Koungyesh") and unreachable destinations in the picker. No overflow at 390 px, no console errors. 46/46 tests pass, build green.
+
+**Next (Day 28)**: accessibility pass (keyboard use of the map and timeline, focus styles, contrast, screen-reader text for the canvases, reduced motion), then the PWA on Day 29.

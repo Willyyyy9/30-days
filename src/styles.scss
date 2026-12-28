@@ -128,6 +128,18 @@ button.link {
 .cmp-form button[type='submit']:disabled { opacity: 0.5; cursor: default; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Journey */
+.jr-form { margin: 0.5rem 0 1rem; }
+.jr-form select { font: inherit; font-family: var(--serif); font-size: 1.05rem; padding: 0.35rem 0.5rem; border: 1px solid var(--ink-soft); background: #fbf6ea; color: var(--ink); max-width: 100%; }
+.jr-map { width: 100%; height: auto; display: block; border: 1px solid rgba(60, 45, 30, 0.35); box-shadow: 0 1px 4px rgba(40, 30, 20, 0.15); margin-bottom: 1.5rem; }
+.jr-story p { font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; margin: 0 0 1rem; }
+.jr-story p:first-child { font-style: italic; }
+.jr-legs { list-style: none; padding: 0; margin: 0; }
+.jr-legs li { padding: 0.15rem 0 0.15rem 1.1rem; border-left: 2px solid #a3261b; margin-left: 0.4rem; }
+.jr-legs li a { font-family: var(--serif); font-size: 1.1rem; }
+.jr-legs li.jr-leg { font-size: 0.85rem; color: var(--ink-soft); border-left-style: dotted; }
+.jr-total { font-weight: 600; margin-top: 0.75rem; }
+
 /* World */
 .world { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 .crumbs a { text-decoration: none; font-size: 0.9rem; }
