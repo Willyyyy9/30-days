@@ -450,6 +450,7 @@ export class WorldPage {
   }
 
   private updateProbe(ev: PointerEvent): void {
+    this.keyCursor.set(null);
     const canvas = this.canvas().nativeElement;
     const rect = canvas.getBoundingClientRect();
     const w = this.world();
@@ -459,6 +460,126 @@ export class WorldPage {
     const vp = this.viewport().nativeElement.getBoundingClientRect();
     this.probe.set(info ? { info, left: ev.clientX - vp.left, top: ev.clientY - vp.top } : null);
   }
+
+  // --- Keyboard ---------------------------------------------------------------
+
+  /** The map cell under the keyboard cursor, while the map is used from the keyboard. */
+  protected readonly keyCursor = signal<{ x: number; y: number } | null>(null);
+  /** What the keyboard cursor rests on, read out by screen readers. */
+  protected readonly announcement = signal('');
+
+  /**
+   * Arrow keys move a cursor over the map (Shift for long strides), opening the
+   * inspector wherever it rests; + and − zoom around it, 0 resets the view and
+   * Escape puts the inspector away.
+   */
+  protected onMapKey(ev: KeyboardEvent): void {
+    const w = this.world();
+    const { width, height } = w.heightmap;
+    const step = ev.shiftKey ? 24 : 6;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+    };
+    const cur = this.keyCursor() ?? { x: Math.round(width / 2), y: Math.round(height / 2) };
+    if (ev.key in moves) {
+      const [dx, dy] = moves[ev.key];
+      this.moveCursor(Math.max(0, Math.min(width - 1, cur.x + dx)), Math.max(0, Math.min(height - 1, cur.y + dy)));
+    } else if (ev.key === '+' || ev.key === '=') {
+      const p = this.cellToViewport(cur.x, cur.y);
+      this.zoomBy(1.5, p.left, p.top);
+      this.moveCursor(cur.x, cur.y);
+    } else if (ev.key === '-' || ev.key === '_') {
+      const p = this.cellToViewport(cur.x, cur.y);
+      this.zoomBy(1 / 1.5, p.left, p.top);
+      this.moveCursor(cur.x, cur.y);
+    } else if (ev.key === '0') {
+      this.resetView();
+      this.moveCursor(cur.x, cur.y);
+    } else if (ev.key === 'Escape') {
+      this.keyCursor.set(null);
+      this.closeProbe();
+      this.announcement.set('');
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      this.moveCursor(cur.x, cur.y);
+    } else {
+      return;
+    }
+    ev.preventDefault();
+  }
+
+  /** Where a map cell's centre sits in the viewport, in CSS pixels. */
+  private cellToViewport(x: number, y: number): { left: number; top: number } {
+    const el = this.viewport().nativeElement;
+    const { width, height } = this.world().heightmap;
+    const z = this.zoom();
+    return {
+      left: this.panX() + ((x + 0.5) / width) * el.clientWidth * z,
+      top: this.panY() + ((y + 0.5) / height) * el.clientHeight * z,
+    };
+  }
+
+  private moveCursor(x: number, y: number): void {
+    const w = this.world();
+    const el = this.viewport().nativeElement;
+    // Pan so the cursor stays in view when zoomed in.
+    let p = this.cellToViewport(x, y);
+    const margin = 40;
+    const vw = el.clientWidth;
+    const vh = el.clientHeight;
+    if (p.left < margin || p.left > vw - margin) this.panX.set(clampPan(this.panX() + vw / 2 - p.left, this.zoom(), vw));
+    if (p.top < margin || p.top > vh - margin) this.panY.set(clampPan(this.panY() + vh / 2 - p.top, this.zoom(), vh));
+    p = this.cellToViewport(x, y);
+    this.keyCursor.set({ x, y });
+    const info = inspectCell(w, x + 0.5, y + 0.5, riverThreshold(w.heightmap));
+    this.probe.set(info ? { info, left: p.left, top: p.top } : null);
+    this.pinned.set(true);
+    this.announcement.set(info ? this.describeCell(info) : '');
+  }
+
+  private describeCell(i: CellInfo): string {
+    const parts = [i.biome];
+    if (i.river) parts.push('river');
+    if (i.road) parts.push('road');
+    parts.push(i.elevation < 0 ? `${Math.round(-i.elevation)} metres deep` : `${Math.round(i.elevation)} metres`);
+    parts.push(`${Math.round(i.temperature)} degrees`);
+    if (i.realm) parts.push(i.realm);
+    const n = i.nearest;
+    if (n) {
+      parts.push(
+        n.distance < 4
+          ? n.feature.name
+          : `${Math.round(n.distance * KM_PER_CELL)} km ${this.direction(n.feature.x - i.x - 0.5, n.feature.y - i.y - 0.5)} to ${n.feature.name}`,
+      );
+    }
+    return parts.join(', ');
+  }
+
+  /** Arrow keys move between map modes, as in any radio group. */
+  protected onModeKey(ev: KeyboardEvent): void {
+    const d = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    ev.preventDefault();
+    const k = this.modes.findIndex((m) => m.id === this.mode());
+    const next = (k + d + this.modes.length) % this.modes.length;
+    this.mode.set(this.modes[next].id);
+    const group = (ev.currentTarget as HTMLElement).closest('[role=radiogroup]');
+    (group?.querySelectorAll<HTMLElement>('[role=radio]')[next])?.focus();
+  }
+
+  /** A sentence for screen readers in place of the picture. */
+  protected readonly mapSummary = computed(() => {
+    const w = this.world();
+    const alive = w.history.realms.filter((r) => r.alive).map((r) => r.fullName);
+    const cities = w.settlements.filter((s) => s.rank === 'city').slice(0, 5).map((s) => s.name);
+    const land = w.names.features.filter((f) => f.kind === 'landmass').map((f) => f.name);
+    return (
+      `${w.name} is a world of ${Math.round(w.stats.landRatio * 100)}% land in ${w.stats.islandCount} islands and continents` +
+      `${land.length ? `, chief among them ${land.slice(0, 3).join(', ')}` : ''}. ` +
+      `${alive.length ? `It is divided between ${alive.join(', ')}. ` : ''}` +
+      `${cities.length ? `Its greatest cities are ${cities.join(', ')}. ` : ''}` +
+      `Use the arrow keys on the map to explore it place by place.`
+    );
+  });
 
   protected direction(dx: number, dy: number): string {
     if (Math.hypot(dx, dy) < 1) return '';

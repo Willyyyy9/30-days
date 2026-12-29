@@ -682,3 +682,15 @@ change of government titles.
 - Checked in Chromium (salt harbour: Kaili to Kung, 2,177 km, 54 days, three roads and two sea passages); found and fixed a border flicker ("Koungyesh… Omuomene Horde… Koungyesh") and unreachable destinations in the picker. No overflow at 390 px, no console errors. 46/46 tests pass, build green.
 
 **Next (Day 28)**: accessibility pass (keyboard use of the map and timeline, focus styles, contrast, screen-reader text for the canvases, reduced motion), then the PWA on Day 29.
+
+## Day 28 — 2026-12-29
+
+**Done (accessibility)**
+- Audited every kind of page (home, world, world in a scrubbed year, place, realm, people, journey, compare) with axe-core in Chromium (installed outside the repo, not a dependency): no violations before or after today's changes, so the work went into what an automated audit cannot see.
+- The map works from the keyboard: the viewport is focusable (`role="application"`, described by a spoken summary of the world: land, chief landmasses, realms, greatest cities); arrow keys move a ringed cursor six cells at a time (Shift for 24), opening the inspector where it rests and panning to follow when zoomed; + and − zoom around the cursor, 0 resets, Escape puts it away. A polite live region reads out each place ("Grassland, 2379 metres, 14 degrees, The Sholmosiene Empire, 93 km north to Loutlean").
+- Map modes behave as a real radio group: one tab stop, arrow keys move between modes.
+- A skip link ("Skip to the page") in the masthead goes to the page heading; every page's `<main>` has `id="content"`. After moving between pages, focus goes to the new page's heading so screen readers announce it.
+- Global `:focus-visible` outlines; a stronger outline on the map; a global reduced-motion rule.
+- Checked with Playwright keyboard scripts (skip link, radio arrows, map cursor, zoom, Escape, focus after navigation); axe 0 violations on all eight pages; 46/46 tests pass, build green.
+
+**Next (Day 29)**: make it an installable PWA that works offline (manifest, icons, service worker caching the app shell; worlds are generated locally so everything works without a network), plus a polish pass.

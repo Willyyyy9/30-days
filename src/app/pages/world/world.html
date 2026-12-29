@@ -1,4 +1,4 @@
-<main class="world">
+<main id="content" class="world">
   <nav class="crumbs"><a routerLink="/">← another word</a></nav>
   <h1 class="world-name">{{ world().name }}</h1>
   <p class="seed-line">
@@ -16,6 +16,8 @@
         class="mode"
         [class.active]="mode() === m.id"
         [attr.aria-checked]="mode() === m.id"
+        [attr.tabindex]="mode() === m.id ? 0 : -1"
+        (keydown)="onModeKey($event)"
         (click)="mode.set(m.id)"
       >
         {{ m.label }}
@@ -52,6 +54,12 @@
     <div
       #viewport
       class="map-viewport"
+      tabindex="0"
+      role="application"
+      aria-roledescription="map"
+      [attr.aria-label]="'Map of ' + world().name + '. Arrow keys explore, plus and minus zoom, Escape closes the inspector.'"
+      aria-describedby="map-summary"
+      (keydown)="onMapKey($event)"
       [class.zoomed]="zoom() > 1"
       (wheel)="onWheel($event)"
       (pointerdown)="onPointerDown($event)"
@@ -67,6 +75,9 @@
         [style.transform]="transform()"
         [attr.aria-label]="mode() + ' map of ' + world().name"
       ></canvas>
+      @if (keyCursor() && probe(); as p) {
+        <div class="kb-cursor" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top"></div>
+      }
       @if (probe(); as p) {
         <div
           class="probe"
@@ -114,6 +125,8 @@
         </div>
       }
     </div>
+    <p id="map-summary" class="visually-hidden">{{ mapSummary() }}</p>
+    <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
     <div class="zoom-ctl" (pointerdown)="$event.stopPropagation()">
       <button type="button" aria-label="Zoom in" (click)="zoomBy(1.5)">+</button>
       <button type="button" aria-label="Zoom out" (click)="zoomBy(1 / 1.5)" [disabled]="zoom() <= 1">−</button>
