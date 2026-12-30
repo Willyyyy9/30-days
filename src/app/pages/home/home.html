@@ -19,6 +19,12 @@
       <button type="submit" [disabled]="!seed().trim()">Unfold</button>
     </form>
     <button class="link" type="button" (click)="surprise()">or surprise me</button>
+    @if (installer.offlineReady() || installer.canInstall()) {
+      <p class="offline-note">
+        @if (installer.offlineReady()) { <span>✓ Kept on this device: the atlas works without a connection.</span> }
+        @if (installer.canInstall()) { <button type="button" class="tool-pill" (click)="installer.install()">⊕ install the atlas</button> }
+      </p>
+    }
   </section>
   <section class="daily" aria-labelledby="daily-h">
     <h2 id="daily-h">The world of the day <span class="daily-date">{{ todayLabel }}</span></h2>

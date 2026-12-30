@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { normaliseSeed } from '../../engine/seed';
 import { seedOfTheDay } from '../../engine/daily';
 import { PostcardView } from '../../ui/postcard';
+import { Installer } from '../../ui/install';
 
 /** Seeds whose worlds are worth a visit, shown as a gallery of postcards. */
 const GALLERY = [
@@ -19,6 +20,7 @@ const GALLERY = [
 export class HomePage {
   private readonly router = inject(Router);
   protected readonly seed = signal('');
+  protected readonly installer = inject(Installer);
   protected readonly gallery = GALLERY;
   protected readonly today = seedOfTheDay();
   protected readonly todayLabel = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' });

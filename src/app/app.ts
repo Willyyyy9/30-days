@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { WorldStore } from './world-store';
+import { Installer } from './ui/install';
 
 @Component({
   imports: [RouterOutlet, RouterLink, DecimalPipe],
@@ -12,6 +13,8 @@ import { WorldStore } from './world-store';
 })
 export class App {
   protected readonly store = inject(WorldStore);
+  /** Created at start-up so the browser's install offer is not missed. */
+  private readonly installer = inject(Installer);
   /** The page's address, for the printed footer. */
   protected here(): string {
     return typeof location === 'undefined' ? '' : location.href;

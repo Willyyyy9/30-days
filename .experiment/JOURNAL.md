@@ -694,3 +694,14 @@ change of government titles.
 - Checked with Playwright keyboard scripts (skip link, radio arrows, map cursor, zoom, Escape, focus after navigation); axe 0 violations on all eight pages; 46/46 tests pass, build green.
 
 **Next (Day 29)**: make it an installable PWA that works offline (manifest, icons, service worker caching the app shell; worlds are generated locally so everything works without a network), plus a polish pass.
+
+## Day 29 — 2026-12-30
+
+**Done (installable, offline atlas)**
+- `public/sw.js`, a hand-written service worker (no new dependencies). On install it caches the shell, then follows `index.html` to every script and stylesheet and follows those to every lazily loaded chunk and both web workers, so every page works offline after the first visit. Navigations are network-first (new releases arrive) with the cached shell as the offline fallback for every route; hashed files and Google Fonts are cache-first. Old caches are dropped on activation.
+- Registered from `main.ts` in production builds with a relative path, so it lives under the GitHub Pages base href.
+- `manifest.webmanifest` (standalone, paper and ink colours, relative start URL and scope) and icons drawn for the atlas: an inked island with mountains and a compass star on a sea disc, at 192 and 512 px, a maskable 512 px and a 180 px apple-touch icon; theme-colour and Apple meta tags in `index.html`.
+- `ui/install.ts`: notices when the atlas is cached ("✓ Kept on this device: the atlas works without a connection.") and catches the browser's install offer, shown as "⊕ install the atlas" on the home page.
+- Checked with a production build under `/30-days/` in Chromium: all 33 scripts and styles cached after the first visit (only `sw.js` itself, correctly, is not); then offline, a new world, a journey page and the home page's postcards all generate and render with no errors. 46/46 tests pass, build green.
+
+**Next (Day 30)**: M7 release: a final polish and consistency pass, an "about" page explaining how a world is made, an updated README, and the closing journal entry with a look back over the thirty days.

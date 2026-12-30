@@ -105,6 +105,8 @@ button.link {
 .postcard.large .pc-name { font-size: 1.6rem; }
 @media (prefers-reduced-motion: reduce) { .postcard canvas { transition: none; } }
 
+.offline-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
 /* Accessibility */
 .skip-link {
   position: absolute; left: 0.75rem; top: -3rem; z-index: 100; padding: 0.5rem 0.9rem;
