@@ -46,5 +46,6 @@ export const routes: Routes = [
     resolve: { pair },
     loadComponent: () => import('./pages/compare/compare').then((m) => m.ComparePage),
   },
+  { path: 'about', loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
   { path: '**', redirectTo: '' },
 ];

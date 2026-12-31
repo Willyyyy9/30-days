@@ -59,7 +59,7 @@ have causes rooted in the geography, and an ambient soundtrack generated from th
 | 27 | Accessibility & mobile polish, keyboard navigation, reduced motion, colour-blind palettes |
 | 28 | Offline/PWA support, caching, install prompt |
 | 29 | Content polish: tune generators across many seeds, fix ugly edge cases |
-| 30 | **M7 Release**: landing page story, about page, final QA, retrospective in journal |
+| 30 | **M7 Release**: landing page story, about page, final QA, retrospective in journal ✅ |
 
 ---
 
@@ -705,3 +705,28 @@ change of government titles.
 - Checked with a production build under `/30-days/` in Chromium: all 33 scripts and styles cached after the first visit (only `sw.js` itself, correctly, is not); then offline, a new world, a journey page and the home page's postcards all generate and render with no errors. 46/46 tests pass, build green.
 
 **Next (Day 30)**: M7 release: a final polish and consistency pass, an "about" page explaining how a world is made, an updated README, and the closing journal entry with a look back over the thirty days.
+
+## Day 30 — 2026-12-31
+
+**Done (release) — MILESTONE M7 REACHED: release.** All seven milestones are in.
+- Final QA: generated twenty worlds from awkward seeds (one letter, a 64-character string, spaces, "Ω", "ñandú", an emoji, numbers) and ran every writer on each (annals, every place, realm and people page, the suggested journey, comparisons, postcards), scanning the prose for "undefined", "NaN", "null", doubled words, stray punctuation and bad plurals. No crashes and no bad text; every world builds in about 0.7–1 s. One real bug found: in six of twenty worlds the default journey came up empty, because the farthest towns from the greatest city lay on islands with no sea lane. `suggestJourney()` now chooses among towns the network actually reaches (and tries the next-greatest town if needed); a test covers two of those worlds.
+- `/about`, "How a world is made": the nine stages of making a world in plain words, then a list of things to try. Linked from the masthead ("how a world is made").
+- README rewritten for the release: what the atlas is, what you can do, how the engine works (module table), development commands, and a note on how it was built.
+- Service worker cache bumped to `atlas-v2` so installed copies refresh cleanly; masthead link and skip link hidden in print.
+- axe-core: 0 violations on all nine kinds of page; no overflow at 360 px; 47/47 tests pass, build green.
+
+## Retrospective
+
+**What was built.** In thirty sessions an empty Angular project became The Unwritten Atlas: about 6,900 lines of engine and 2,700 of app code, 47 tests, 60 commits. A word becomes terrain, climate, biomes, rivers, a tongue, towns, roads, peoples, realms, three centuries of history (wars, plagues, revolutions, ruins, faiths, schisms), a chronicle, a gazetteer, coats of arms and music, and then a map you can scrub through time, travel across, compare, print, export and carry offline.
+
+**What went well.**
+- The early rule that all randomness flows through forked `Rng` streams paid off every day: new systems never reshuffled old worlds, so seeds like "moth" stayed recognisable from Day 5 to Day 30 and could be used as fixed test cases.
+- Keeping the engine free of Angular made the Web Worker move on Day 22 a small change, made tests cheap, and let quick `tsx` scripts check prose across many seeds.
+- Checking every visual change in a real browser (screenshots, generated PDFs, keyboard scripts, an offline run) caught problems tests never would: an overlapping gazetteer column, border flicker in travelogues, unreachable destinations, a blank first print page.
+
+**What was hard.**
+- Prose generation is where most bugs lived: plurals, articles ("the the"), names with and without "The", faith names in mid-sentence. A shared `words.ts` helped, but each new writer met the same traps.
+- History tuning (Days 13–18) took several attempts: faiths that died at once, conversions that flip-flopped, realms that conquered everything. Small damping terms (zeal decay, stubborn capitals) fixed more than big rules.
+- The milestone calendar slipped by a day twice (M6 compare, then traveller mode); splitting work rather than rushing it kept the build green every day.
+
+**If there were a Day 31.** Named rivers on more roads (most crossings are still "nameless streams"), a fuller sea-lane network so every island can be reached, a gallery chosen by measuring worlds rather than by hand, and translations of the interface into the world's own tongue as an Easter egg.

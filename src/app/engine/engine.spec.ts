@@ -607,3 +607,14 @@ describe('traveller mode', () => {
     if (t) expect(planJourney(w, t.id, t.id)).toBeNull();
   });
 });
+
+describe('suggested journeys', () => {
+  it('finds a first journey even when the greatest towns are far apart on separate islands', () => {
+    for (const seed of ['hello world', 'night ferry']) {
+      const w = generateWorld(seed);
+      const j = suggestJourney(w);
+      expect(j).not.toBeNull();
+      expect(j!.legs.length).toBeGreaterThan(0);
+    }
+  });
+});

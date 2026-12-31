@@ -8,7 +8,7 @@
  * - navigations: network first (to pick up new releases), cached shell offline.
  * - hashed files and fonts: cache first, filled as they are fetched.
  */
-const VERSION = 'atlas-v1';
+const VERSION = 'atlas-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

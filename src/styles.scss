@@ -107,6 +107,22 @@ button.link {
 
 .offline-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
 
+/* About */
+.about { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.about h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 6vw, 3.2rem); margin: 0.5rem 0; }
+.about h2 { font-family: var(--serif); font-weight: 500; font-size: 1.45rem; margin: 2rem 0 0.4rem; }
+.about-steps { list-style: none; padding: 0; margin: 2rem 0; counter-reset: step; }
+.about-steps li { counter-increment: step; position: relative; padding-left: 3rem; }
+.about-steps li::before {
+  content: counter(step, upper-roman); position: absolute; left: 0; top: 0.15rem; width: 2.2rem; text-align: right;
+  font-family: var(--serif); font-size: 1.3rem; color: var(--accent);
+}
+.about-steps h2 { margin-top: 1.5rem; }
+.about-steps p, .about-try { line-height: 1.6; }
+.about-try li { margin: 0.3rem 0; }
+.about-end { margin-top: 2.5rem; font-family: var(--serif); font-size: 1.4rem; }
+.masthead-about { margin-left: auto; font-size: 0.85rem; text-decoration: none; }
+
 /* Accessibility */
 .skip-link {
   position: absolute; left: 0.75rem; top: -3rem; z-index: 100; padding: 0.5rem 0.9rem;
@@ -473,7 +489,7 @@ a.tool-pill { text-decoration: none; display: inline-block; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .masthead { border: 0; padding: 0 0 4mm; }
   .masthead .tag { display: none; }
-  .crumbs, .map-toolbar, .zoom-ctl, .probe, .tl-controls, .tl-hint, .share-tools, .sound-toggle,
+  .crumbs, .masthead-about, .skip-link, .map-toolbar, .zoom-ctl, .probe, .tl-controls, .tl-hint, .share-tools, .sound-toggle,
   .music-line, .chron-tabs, .birth, .realm-story summary, .annal summary::marker { display: none !important; }
   .world { max-width: none; padding: 0; }
   .world-name { font-size: 30pt; margin: 0; }

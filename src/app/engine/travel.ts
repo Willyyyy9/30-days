@@ -192,13 +192,14 @@ const km = (n: number): string => `${Math.round(n / 5) * 5} km`;
 /** A good first journey for a world: from its greatest town to the farthest town reachable from it. */
 export function suggestJourney(w: World): Journey | null {
   const towns = connectedTowns(w);
-  const from = towns[0];
-  if (!from) return null;
-  const far = towns
-    .filter((t) => t.id !== from.id && t.rank !== 'village')
-    .sort((a, b) => Math.hypot(b.x - from.x, b.y - from.y) - Math.hypot(a.x - from.x, a.y - from.y));
-  for (const t of far.slice(0, 12)) {
-    const j = planJourney(w, from.id, t.id);
+  // Start from the greatest town whose network reaches at least one other town or city.
+  for (const from of towns.slice(0, 8)) {
+    const reach = reachableFrom(w, from.id);
+    const far = towns
+      .filter((t) => t.id !== from.id && reach.has(t.id))
+      .sort((a, b) => (b.rank !== 'village' ? 1 : 0) - (a.rank !== 'village' ? 1 : 0) || Math.hypot(b.x - from.x, b.y - from.y) - Math.hypot(a.x - from.x, a.y - from.y));
+    if (!far.length) continue;
+    const j = planJourney(w, from.id, far[0].id);
     if (j) return j;
   }
   return null;

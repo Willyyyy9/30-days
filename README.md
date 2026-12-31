@@ -1,59 +1,59 @@
-# 30Days
+# The Unwritten Atlas
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+**Type a word. Receive a world.**
 
-## Development server
+The Unwritten Atlas turns any word into a whole fictional world, drawn as an antique atlas and
+made entirely in your browser: coasts and mountains, winds and rainfall, rivers and lakes, an
+invented tongue that names everything, towns and roads, peoples and realms, three hundred years
+of history told as a chronicle, faiths with their creation myth, coats of arms, and its own music.
+The same word always opens the same world, so a word is a place you can send to someone.
 
-To start a local development server, run:
+## What you can do
 
-```bash
-ng serve
-```
+- **Explore the map** in seven modes (atlas, relief, temperature, rainfall, peoples, realms,
+  faiths), pan and zoom, and inspect any spot; from the keyboard too.
+- **Scrub through time**: drag the timeline to watch borders and faiths move across three centuries.
+- **Read the chronicle**, century by century, and the gazetteer: a page for every town, realm and people.
+- **Travel**: pick two towns and read a traveller's account of the way between them.
+- **Compare** two worlds side by side, or visit the **world of the day** and the gallery.
+- **Share**: copy a link to the exact view, save a print-quality PNG, or print the world as an atlas.
+- **Listen** to the world's generated music.
+- **Install it**: after one visit it works offline, since nothing needs a server.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## How it works
 
-## Code scaffolding
+Everything is computed from the seed, in a Web Worker, in about a second. All randomness flows
+from one seeded generator (`Rng`), and each subsystem forks its own stream, so worlds are
+reproducible everywhere. The pipeline lives in `src/app/engine/` as plain TypeScript with no
+Angular dependency:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Stage | Module |
+|---|---|
+| Heights, climate, biomes, rivers | `terrain.ts`, `climate.ts`, `biomes.ts`, `hydrology.ts` |
+| Tongue and names | `language.ts`, `naming.ts` |
+| Towns, roads, peoples, realms | `settlements.ts`, `roads.ts`, `cultures.ts`, `nations.ts` |
+| Three hundred years | `history.ts`, `calamities.ts`, `timeline.ts`, `annals.ts` |
+| Faiths, heraldry, music | `religions.ts`, `heraldry.ts`, `music.ts` |
+| Pages and features | `places.ts`, `travel.ts`, `compare.ts`, `postcard.ts`, `daily.ts` |
+| Drawing | `render.ts`, `labels.ts`, `mapview.ts`, `locator.ts` |
 
-```bash
-ng generate component component-name
-```
+The app (`src/app/pages/`) is Angular with standalone components and signals. A hand-written
+service worker (`public/sw.js`) caches the app for offline use.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Development
 
 ```bash
-ng e2e
+npm ci
+npx ng serve            # http://localhost:4200/
+npx ng test --watch=false
+npx ng build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Pushes to `main` build and deploy to GitHub Pages through `.github/workflows/deploy.yml`.
+Everything is free: no backend, no API keys, no paid services.
 
-## Additional Resources
+## About this project
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The atlas was built in thirty daily sessions, from an empty Angular project to this release.
+The plan, the roadmap and a journal entry for every day are in
+[`.experiment/JOURNAL.md`](.experiment/JOURNAL.md).
